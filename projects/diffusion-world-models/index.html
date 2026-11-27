@@ -43,13 +43,12 @@
     a:hover, summary:hover { text-decoration: underline; }
     :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
     .masthead {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px 28px;
       padding-block: 16px; border-bottom: 1px solid var(--rule); font-size: 14px;
     }
     .masthead a { color: var(--body); text-decoration: none; }
     .masthead a:hover { color: var(--accent); text-decoration: underline; }
     .home { font-weight: 700; }
-    nav { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+    .section-nav { display: none; }
     .hero {
       display: grid; grid-template-columns: 1.16fr 1fr; align-items: center;
       gap: clamp(24px, 4vw, 56px); margin-block: 48px 12px;
@@ -112,10 +111,32 @@
     .contribution .year { color: var(--accent); font-size: 22px; line-height: 1; }
     .contribution strong { color: var(--accent); }
     footer { margin-block: 42px 28px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+    @media screen and (min-width: 1120px) {
+      body {
+        display: grid;
+        grid-template-columns: 176px minmax(0, 960px);
+        justify-content: center;
+        column-gap: clamp(28px, 3vw, 48px);
+        padding-inline: 28px;
+      }
+      main, .masthead, footer { grid-column: 2; width: 100%; }
+      .section-nav {
+        grid-column: 1; grid-row: 2; align-self: start;
+        position: sticky; top: 28px; margin-top: 48px;
+        display: grid; max-height: calc(100vh - 56px); overflow-y: auto;
+        border-inline-start: 1px solid var(--rule);
+        font-size: 14px;
+      }
+      .section-nav a {
+        padding: 6px 9px 6px 12px;
+        color: var(--muted); text-decoration: none;
+      }
+      .section-nav a:hover, .section-nav a:focus-visible {
+        color: var(--accent); text-decoration: underline; outline-offset: -3px;
+      }
+    }
     @media (max-width: 700px) {
       main, .masthead, footer { width: min(100% - 36px, 540px); }
-      .masthead { flex-wrap: wrap; }
-      nav { gap: 2px 14px; }
       .hero { grid-template-columns: 1fr; gap: 18px; margin-top: 28px; }
       .hero video { max-height: 330px; object-fit: contain; }
       h1 { font-size: clamp(36px, 9vw, 52px); }
@@ -130,13 +151,13 @@
 <body>
   <header class="masthead">
     <a class="home" href="../../#diffusion-world-models">Guangyuan Zhao</a>
-    <nav aria-label="On this page">
-      <a href="#method">1. Method</a>
-      <a href="#turns">2. Closed-loop control</a>
-      <a href="#timeline">3. Timeline</a>
-      <a href="#references">4. References</a>
-    </nav>
   </header>
+  <nav class="section-nav" aria-label="On this page">
+    <a href="#method">1. Method</a>
+    <a href="#turns">2. Closed-loop control</a>
+    <a href="#timeline">3. Timeline</a>
+    <a href="#references">4. References</a>
+  </nav>
   <main>
     <div class="hero">
       <div>

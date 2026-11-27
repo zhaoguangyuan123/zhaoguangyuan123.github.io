@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diffusion World Models for Dexterous Manipulation</title>
+  <meta name="description" content="A robot hand learns to turn a cube by planning in state space. See the 2020 score model build a plan and adjust it as the hand moves.">
+  <meta property="og:title" content="Diffusion World Models for Dexterous Manipulation">
+  <meta property="og:description" content="Watch a robot hand build a plan for a cube turn, make one move, and plan again.">
+  <meta property="og:image" content="media/cube_turn.jpg">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #fbfaf7;
+      --ink: #18292f;
+      --body: #34464c;
+      --muted: #55676b;
+      --rule: #cdd5d2;
+      --accent: #984116;
+      --tint: #f9e7d6;
+      --blue: #235e83;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #171e21;
+        --ink: #f4f1e8;
+        --body: #d3dcda;
+        --muted: #abbab9;
+        --rule: #425152;
+        --accent: #ffc18c;
+        --tint: #3d2b20;
+        --blue: #9fd6fc;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--paper); color: var(--body);
+      font: 17px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    main, .masthead, footer { width: min(100% - 56px, 960px); margin-inline: auto; }
+    a { color: var(--blue); text-underline-offset: .2em; }
+    a:hover, summary:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .masthead {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px 28px;
+      padding-block: 16px; border-bottom: 1px solid var(--rule); font-size: 14px;
+    }
+    .masthead a { color: var(--body); text-decoration: none; }
+    .masthead a:hover { color: var(--accent); text-decoration: underline; }
+    .home { font-weight: 700; }
+    nav { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+    .hero {
+      display: grid; grid-template-columns: 1.16fr 1fr; align-items: center;
+      gap: clamp(24px, 4vw, 56px); margin-block: 48px 12px;
+    }
+    .hero > *, .pair > * { min-width: 0; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2, h3, strong, summary { color: var(--ink); }
+    h1 { font-size: clamp(38px, 3.8vw, 51px); text-wrap: balance; line-height: 1.02; letter-spacing: -.045em; }
+    h2 { font-size: clamp(26px, 3.2vw, 37px); line-height: 1.13; letter-spacing: -.028em; margin-bottom: 14px; }
+    h3 { font-size: 20px; line-height: 1.25; letter-spacing: -.012em; }
+    .project-date { color: var(--accent); font-weight: 700; font-size: 15px; margin-bottom: 14px; }
+    .project-date a { color: inherit; }
+    .intro { margin-top: 17px; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.44; max-width: 38ch; }
+    figure img, video { display: block; width: 100%; height: auto; border-radius: 4px; }
+    video { background: #18252e; }
+    .hero video { aspect-ratio: 4/3; }
+    figcaption { color: var(--muted); margin-top: 7px; font-size: 15px; line-height: 1.45; }
+    .byline { margin-top: 20px; max-width: 80ch; font-size: 14px; color: var(--muted); }
+    section { border-top: 1px solid var(--rule); margin-top: 46px; padding-top: 26px; scroll-margin-top: 18px; }
+    .section-intro { max-width: 70ch; margin: 0 0 22px; }
+    .key-plan, .key-actual { font-weight: 700; }
+    .key-plan { color: var(--accent); }
+    .key-actual { color: var(--blue); }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-block: 16px; }
+    .pair video, .wide-video { aspect-ratio: 16/9; object-fit: contain; background: #fff; }
+    .cite { white-space: nowrap; font-size: .88em; text-decoration: none; }
+    .references { margin: 0; padding-left: 2em; max-width: 84ch; }
+    .references li { padding: 4px 0 8px 3px; scroll-margin-block: 16px; }
+    .references li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .references li:target { background: var(--tint); }
+    .citation-preview {
+      position: fixed; z-index: 5; width: max-content; max-width: min(350px, calc(100vw - 24px));
+      padding: 9px 13px; border: 1px solid var(--rule); border-radius: 4px;
+      background: var(--ink); color: var(--paper); font-size: 14px; line-height: 1.45;
+    }
+    .bibtex { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+    .archive video { height: 210px; object-fit: contain; background: #fff; }
+    details { border-top: 1px solid var(--rule); padding: 0 2px; margin-top: 13px; }
+    summary { padding-block: 13px; font-weight: 650; cursor: pointer; }
+    details[open] > summary { color: var(--accent); }
+    details > p { max-width: 74ch; margin: 0 0 14px; }
+    .timeline { list-style: none; margin: 0; padding: 0; }
+    .timeline li {
+      --row-pad: 12px;
+      --marker-y: calc(var(--row-pad) + .8em);
+      position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 16px;
+      padding: var(--row-pad) 14px var(--row-pad) 32px; align-items: baseline;
+    }
+    .timeline li::before, .timeline li::after { content: ""; position: absolute; left: 10px; }
+    .timeline li::before { top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: var(--muted); }
+    .timeline li:first-child::before { top: var(--marker-y); }
+    .timeline li:last-child::before { bottom: auto; height: var(--marker-y); }
+    .timeline li::after {
+      top: var(--marker-y); width: 9px; height: 9px; border-radius: 50%;
+      transform: translate(-50%, -50%); background: var(--muted);
+    }
+    .timeline .contribution::after { width: 13px; height: 13px; background: var(--accent); }
+    .timeline .year { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }
+    .timeline .contribution { --row-pad: 19px; background: var(--tint); border-radius: 4px; color: var(--ink); }
+    .contribution .year { color: var(--accent); font-size: 22px; line-height: 1; }
+    .contribution strong { color: var(--accent); }
+    footer { margin-block: 42px 28px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); }
+    @media (max-width: 700px) {
+      main, .masthead, footer { width: min(100% - 36px, 540px); }
+      .masthead { flex-wrap: wrap; }
+      nav { gap: 2px 14px; }
+      .hero { grid-template-columns: 1fr; gap: 18px; margin-top: 28px; }
+      .hero video { max-height: 330px; object-fit: contain; }
+      h1 { font-size: clamp(36px, 9vw, 52px); }
+      .byline { margin-top: 14px; }
+      section { margin-top: 32px; padding-top: 20px; }
+      .pair { grid-template-columns: 1fr; gap: 20px; }
+      .timeline li { grid-template-columns: 46px 1fr; gap: 8px; padding-inline: 26px 8px; }
+      .archive video { height: auto; max-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="home" href="../../#diffusion-world-models">Guangyuan Zhao</a>
+    <nav aria-label="On this page">
+      <a href="#method">1. Method</a>
+      <a href="#turns">2. Closed-loop control</a>
+      <a href="#timeline">3. Timeline</a>
+      <a href="#references">4. References</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <p class="project-date">Apple AI/ML internship · <a href="#work-2020">2020</a></p>
+        <h1>Diffusion World Models for Dexterous Manipulation</h1>
+        <p class="intro">Can a diffusion model trained on demonstrations plan a cube turn that a robot hand can execute? At each move, we sample a trajectory for the hand and cube and use learned inverse dynamics to execute its first transition.</p>
+      </div>
+      <figure>
+        <video id="hero-video" controls muted playsinline loop preload="metadata" width="408" height="306" poster="media/cube_turn.jpg" src="media/cube_turn.mp4" aria-label="Simulated robot hand turning a cube in its palm"></video>
+        <figcaption>The simulated Shadow Hand rotates the cube in its palm.</figcaption>
+      </figure>
+    </div>
+    <p class="byline"><strong>Guangyuan Zhao</strong>, Nitish Srivastava, Walter Talbott, Shuangfei Zhai, Miguel Angel Bautista Martin, and Josh Susskind</p>
+
+    <section id="method" aria-labelledby="method-title">
+      <h2 id="method-title">1. How our diffusion world planner works</h2>
+      <p class="section-intro">We specify the goal as a cube orientation. Starting from the current grasp, the diffusion model refines a noisy sequence of future hand and cube states into a 15-step plan. The demonstrations guide which motions the model proposes, and the goal guides where the turn should end.</p>
+      <figure>
+        <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg" src="media/planning_sequence.mp4" aria-label="Three stages of the diffusion planner" aria-describedby="planning-caption"></video>
+        <figcaption id="planning-caption">Watch the orange curve settle near the dashed target angle. The heatmap shows how the same updates change the rest of the plan, including the hand joints.</figcaption>
+      </figure>
+      <details>
+        <summary>What the models learn from demonstrations</summary>
+        <p>We adapted Du and colleagues’ energy-based planner <a class="cite" href="#ref-energy" aria-label="Reference 1, Du, Lin, and Mordatch">[1]</a> to use Song and Ermon’s denoising score model and annealed Langevin sampling <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a>.</p>
+        <p>A soft actor-critic (SAC) policy <a class="cite" href="#ref-sac" aria-label="Reference 3, Haarnoja, Zhou, Abbeel, and Levine">[3]</a> supplied demonstrations in the simulated Shadow Hand cube task <a class="cite" href="#ref-pddm" aria-label="Reference 4, Nagabandi, Konolige, Levine, and Kumar">[4]</a>. Each state describes the finger joints and the cube’s pose and velocity. The score model learns from consecutive states. The inverse-dynamics model learns the motor command that produced a transition.</p>
+      </details>
+    </section>
+
+    <section id="turns" aria-labelledby="turn-title">
+      <h2 id="turn-title">2. From a state-space plan to finger movements</h2>
+      <p class="section-intro">The plan specifies how the hand and cube should move together. Given the current state and the first planned state, the inverse-dynamics model produces a motor command for the fingers. After that move, the planner observes the new grasp and samples the next trajectory.</p>
+      <figure>
+        <video class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/closed_loop_turn.jpg" src="media/closed_loop_turn.mp4" aria-label="Animation of the hand turning a cube while the planner updates its trajectory"></video>
+        <figcaption>The <span class="key-actual">blue line</span> traces the cube’s motion so far. The <span class="key-plan">orange line</span> shows the next 15 steps the planner imagines from the hand’s current grasp. In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</figcaption>
+      </figure>
+    </section>
+
+    <section id="timeline" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">3. Where the 2020 work fits</h2>
+      <ol class="timeline">
+        <li><span class="year">2019</span><div>Du, Lin, and Mordatch’s state-space planner <a class="cite" href="#ref-energy" aria-label="Reference 1, Du, Lin, and Mordatch">[1]</a> was the starting point. Song and Ermon supplied the sampling method <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a>. Nagabandi and colleagues supplied the simulated cube task <a class="cite" href="#ref-pddm" aria-label="Reference 4, Nagabandi, Konolige, Levine, and Kumar">[4]</a>.</div></li>
+        <li class="contribution" id="work-2020"><span class="year">2020</span><div><strong>This work:</strong> We trained a <strong>diffusion model</strong> on demonstrations to plan dexterous manipulation. The planner sampled a trajectory for the hand and cube toward a target orientation. It used learned inverse dynamics to execute the first move, then replanned from the new state.</div></li>
+        <li><span class="year">2022</span><div>Janner and colleagues introduced <i>Diffuser</i>, using guided diffusion over whole trajectories <a class="cite" href="#ref-diffuser" aria-label="Reference 5, Janner, Du, Tenenbaum, and Levine">[5]</a>.</div></li>
+        <li><span class="year">2023</span><div><i>Decision Diffuser</i> paired state diffusion with inverse dynamics <a class="cite" href="#ref-decision-diffuser" aria-label="Reference 6, Ajay et al.">[6]</a>. <i>UniPi</i> planned in video <a class="cite" href="#ref-unipi" aria-label="Reference 7, Du et al.">[7]</a>. <i>Diffusion Policy</i> learned sequences of robot actions <a class="cite" href="#ref-diffusion-policy" aria-label="Reference 8, Chi et al.">[8]</a>.</div></li>
+        <li><span class="year">2025</span><div>Liang and colleagues’ <i>DexHandDiff</i> used joint state–action diffusion to address physically implausible plans, such as an object moving before the hand touches it <a class="cite" href="#ref-dexhanddiff" aria-label="Reference 9, Liang et al.">[9]</a>.</div></li>
+      </ol>
+      <details>
+        <summary>Watch the original 2020 visualizations</summary>
+        <p>These animations use the project’s original 2020 visualization code.</p>
+        <div class="pair archive">
+          <figure>
+            <video controls muted playsinline loop preload="none" poster="media/original2020_langevin_poster.jpg" src="media/original2020_langevin.mp4" aria-label="Original visualization of Langevin updates"></video>
+            <figcaption>The state-space plan forms during sampling.</figcaption>
+          </figure>
+          <figure>
+            <video controls muted playsinline loop preload="none" poster="media/original2020_timelapse_poster.jpg" src="media/original2020_timelapse.mp4" aria-label="Original visualization comparing executed and planned states"></video>
+            <figcaption>Executed states appear to the left of the cursor, with planned states ahead.</figcaption>
+          </figure>
+        </div>
+      </details>
+    </section>
+    <section id="references" aria-labelledby="refs-title">
+      <h2 id="refs-title">4. References</h2>
+      <ol class="references">
+        <li id="ref-energy">Du, Lin, and Mordatch. <a href="https://proceedings.mlr.press/v100/du20a.html">Model-Based Planning with Energy-Based Models</a>. CoRL 2019.</li>
+        <li id="ref-ncsn">Song and Ermon. <a href="https://proceedings.neurips.cc/paper/2019/hash/3001ef257407d5a371a96dcd947c7d93-Abstract.html">Generative Modeling by Estimating Gradients of the Data Distribution</a>. NeurIPS 2019.</li>
+        <li id="ref-sac">Haarnoja, Zhou, Abbeel, and Levine. <a href="https://proceedings.mlr.press/v80/haarnoja18b.html">Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor</a>. ICML 2018.</li>
+        <li id="ref-pddm">Nagabandi, Konolige, Levine, and Kumar. <a href="https://proceedings.mlr.press/v100/nagabandi20a.html">Deep Dynamics Models for Learning Dexterous Manipulation</a>. CoRL 2019.</li>
+        <li id="ref-diffuser">Janner, Du, Tenenbaum, and Levine. <a href="https://proceedings.mlr.press/v162/janner22a.html">Planning with Diffusion for Flexible Behavior Synthesis</a>. ICML 2022.</li>
+        <li id="ref-decision-diffuser">Ajay et al. <a href="https://anuragajay.github.io/decision-diffuser/">Is Conditional Generative Modeling All You Need for Decision-Making?</a> ICLR 2023.</li>
+        <li id="ref-unipi">Du et al. <a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/1d5b9233ad716a43be5c0d3023cb82d0-Abstract-Conference.html">Learning Universal Policies via Text-Guided Video Generation</a>. NeurIPS 2023.</li>
+        <li id="ref-diffusion-policy">Chi et al. <a href="https://roboticsproceedings.org/rss19/p026.html">Diffusion Policy: Visuomotor Policy Learning via Action Diffusion</a>. RSS 2023.</li>
+        <li id="ref-dexhanddiff">Liang et al. <a href="https://openaccess.thecvf.com/content/CVPR2025/html/Liang_DexHandDiff_Interaction-aware_Diffusion_Planning_for_Adaptive_Dexterous_Manipulation_CVPR_2025_paper.html">DexHandDiff: Interaction-aware Diffusion Planning for Adaptive Dexterous Manipulation</a>. CVPR 2025.</li>
+      </ol>
+      <details>
+        <summary>Cite this project page</summary>
+        <pre class="bibtex"><code>@misc{zhao2026dexterous,
+  title = {Diffusion World Models for Dexterous Manipulation},
+  author = {Guangyuan Zhao and Nitish Srivastava and Walter Talbott and Shuangfei Zhai and Miguel Angel Bautista Martin and Josh Susskind},
+  year = {2026},
+  note = {Project page for the 2020 Apple AI/ML internship work},
+  url = {https://zhaoguangyuan123.github.io/projects/diffusion-world-models/}
+}</code></pre>
+      </details>
+    </section>
+  </main>
+  <footer>Guangyuan Zhao · Apple AI/ML internship, 2020<br>
+    Citation layout inspired by <a href="https://xingjianbai.com/reactive-optimizers/#refs">Reactive Optimizers</a>.
+  </footer>
+  <div class="citation-preview" id="citation-preview" role="tooltip" hidden></div>
+  <script>
+    const preview = document.getElementById('citation-preview');
+    let currentCitation;
+    let hideTimer;
+    function hideCitation() {
+      clearTimeout(hideTimer);
+      if (currentCitation) currentCitation.removeAttribute('aria-describedby');
+      currentCitation = null;
+      preview.hidden = true;
+    }
+    function scheduleHide() {
+      hideTimer = setTimeout(hideCitation, 160);
+    }
+    function showCitation(link) {
+      hideCitation();
+      const entry = document.getElementById(link.hash.slice(1));
+      preview.textContent = entry.textContent;
+      preview.hidden = false;
+      const box = link.getBoundingClientRect();
+      const tooltip = preview.getBoundingClientRect();
+      preview.style.left = Math.max(8, Math.min(box.left, innerWidth - tooltip.width - 8)) + 'px';
+      preview.style.top = (box.top > tooltip.height + 8 ? box.top - tooltip.height - 6 : box.bottom + 6) + 'px';
+      link.setAttribute('aria-describedby', preview.id);
+      currentCitation = link;
+    }
+    for (const link of document.querySelectorAll('.cite')) {
+      link.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'touch') showCitation(link);
+      });
+      link.addEventListener('pointerleave', scheduleHide);
+      link.addEventListener('focus', () => { if (link.matches(':focus-visible')) showCitation(link); });
+      link.addEventListener('blur', hideCitation);
+      link.addEventListener('click', hideCitation);
+    }
+    preview.addEventListener('pointerenter', () => clearTimeout(hideTimer));
+    preview.addEventListener('pointerleave', scheduleHide);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') hideCitation(); });
+    window.addEventListener('scroll', hideCitation, {passive: true});
+    window.addEventListener('resize', hideCitation);
+
+    const demo = document.getElementById('hero-video');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      demo.play().catch(() => { /* The native play button remains available. */ });
+    }
+  </script>
+</body>
+</html>

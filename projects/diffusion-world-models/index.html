@@ -84,7 +84,13 @@
       padding: 9px 13px; border: 1px solid var(--rule); border-radius: 4px;
       background: var(--ink); color: var(--paper); font-size: 14px; line-height: 1.45;
     }
-    .bibtex { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+    .bibtex { margin: 0 0 14px; font-size: 14px; white-space: normal; }
+    .bibtex-field {
+      display: block; white-space: pre-wrap; overflow-wrap: anywhere;
+      /* Align continuations with the value after "  author = {". */
+      padding-inline-start: 12ch; text-indent: -12ch;
+    }
+    .bibtex-url { word-break: break-all; }
     .archive video { height: 210px; object-fit: contain; background: #fff; }
     details { border-top: 1px solid var(--rule); padding: 0 2px; margin-top: 13px; }
     summary { padding-block: 13px; font-weight: 650; cursor: pointer; }
@@ -234,12 +240,12 @@
       </ol>
       <details>
         <summary>Cite this project page</summary>
-        <pre class="bibtex"><code>@misc{zhao2026dexterous,
-  title = {Diffusion World Models for Dexterous Manipulation},
-  author = {Guangyuan Zhao and Nitish Srivastava and Walter Talbott and Shuangfei Zhai and Miguel Angel Bautista Martin and Josh Susskind},
-  year = {2026},
-  note = {Project page for the 2020 Apple AI/ML internship work},
-  url = {https://zhaoguangyuan123.github.io/projects/diffusion-world-models/}
+        <pre class="bibtex" id="bibtex"><code>@misc{zhao2026dexterous,
+<span class="bibtex-field">  title  = {Diffusion World Models for Dexterous Manipulation},</span>
+<span class="bibtex-field">  author = {Guangyuan Zhao and Nitish Srivastava and Walter Talbott and Shuangfei Zhai and Miguel Angel Bautista Martin and Josh Susskind},</span>
+<span class="bibtex-field">  year   = {2026},</span>
+<span class="bibtex-field">  note   = {Project page for the 2020 Apple AI/ML internship work},</span>
+<span class="bibtex-field bibtex-url">  url    = {https://zhaoguangyuan123.github.io/projects/diffusion-world-models/}</span>
 }</code></pre>
       </details>
     </section>

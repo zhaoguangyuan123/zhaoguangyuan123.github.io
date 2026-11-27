@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Diffusion World Models for Dexterous Manipulation</title>
-  <meta name="description" content="A robot hand learns to turn a cube by planning in state space. See the 2020 score model build a plan and adjust it as the hand moves.">
+  <meta name="description" content="In 2020, we demonstrated an early use of diffusion models for state-space planning in dexterous manipulation.">
   <meta property="og:title" content="Diffusion World Models for Dexterous Manipulation">
-  <meta property="og:description" content="Watch a robot hand build a plan for a cube turn, make one move, and plan again.">
+  <meta property="og:description" content="In 2020, we demonstrated an early use of diffusion models for state-space planning in dexterous manipulation.">
   <meta property="og:image" content="media/cube_turn.jpg">
   <style>
     :root {
@@ -142,18 +142,18 @@
       <div>
         <p class="project-date">Apple AI/ML internship · <a href="#work-2020">2020</a></p>
         <h1>Diffusion World Models for Dexterous Manipulation</h1>
-        <p class="intro">How can AI learn to plan in state space for tasks as intricate as dexterous manipulation? In 2020, we demonstrated an early use of diffusion models for state-space planning in dexterous manipulation. Our model planned a cube turn by sampling future poses for both the simulated hand and the cube.</p>
+        <p class="intro">How can AI learn to plan in state space for tasks as intricate as dexterous manipulation? In 2020, we demonstrated an early use of diffusion models for state-space planning in dexterous manipulation.</p>
       </div>
       <figure>
         <video id="hero-video" controls muted playsinline loop preload="metadata" width="408" height="306" poster="media/cube_turn.jpg" src="media/cube_turn.mp4" aria-label="Simulated robot hand turning a cube in its palm"></video>
-        <figcaption>The simulated Shadow Hand rotates the cube in its palm.</figcaption>
+        <figcaption>A simulated Shadow Hand turns a cube in its palm. At each move, the planner samples a sequence of finger positions and cube poses.</figcaption>
       </figure>
     </div>
     <p class="byline"><strong>Guangyuan Zhao</strong>, Nitish Srivastava, Walter Talbott, Shuangfei Zhai, Miguel Angel Bautista Martin, and Josh Susskind</p>
 
     <section id="method" aria-labelledby="method-title">
       <h2 id="method-title">1. How our diffusion world planner works</h2>
-      <p class="section-intro">We specify the goal as a cube orientation. Starting from the current grasp, the diffusion model refines a noisy sequence of future hand and cube states into a 15-step plan. The demonstrations guide which motions the model proposes, and the goal guides where the turn should end.</p>
+      <p class="section-intro">In the example below, the goal is a target orientation for the cube. Starting from the current grasp, the diffusion model refines a noisy sequence of future hand and cube states into a 15-step plan. The demonstrations guide which motions the model proposes, and the goal guides where the turn should end.</p>
       <figure>
         <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg" src="media/planning_sequence.mp4" aria-label="Three stages of the diffusion planner" aria-describedby="planning-caption"></video>
         <figcaption id="planning-caption">Watch the orange curve settle near the dashed target angle. The heatmap shows how the same updates change the rest of the plan, including the hand joints.</figcaption>
@@ -178,7 +178,7 @@
       <h2 id="timeline-title">3. Where the 2020 work fits</h2>
       <ol class="timeline">
         <li><span class="year">2019</span><div>Du, Lin, and Mordatch’s state-space planner <a class="cite" href="#ref-energy" aria-label="Reference 1, Du, Lin, and Mordatch">[1]</a> was the starting point. Song and Ermon supplied the sampling method <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a>. Nagabandi and colleagues supplied the simulated cube task <a class="cite" href="#ref-pddm" aria-label="Reference 4, Nagabandi, Konolige, Levine, and Kumar">[4]</a>.</div></li>
-        <li class="contribution" id="work-2020"><span class="year">2020</span><div><strong>This work:</strong> We trained a <strong>diffusion model</strong> on demonstrations to plan dexterous manipulation. The planner sampled a trajectory for the hand and cube toward a target orientation. It used learned inverse dynamics to execute the first move, then replanned from the new state.</div></li>
+        <li class="contribution" id="work-2020"><span class="year">2020</span><div><strong>This work:</strong> We trained a <strong>diffusion model</strong> on demonstrations to plan dexterous manipulation. The planner sampled a trajectory for the hand and object toward a target orientation. It used learned inverse dynamics to execute the first move, then replanned from the new state.</div></li>
         <li><span class="year">2022</span><div>Janner and colleagues introduced <i>Diffuser</i>, using guided diffusion over whole trajectories <a class="cite" href="#ref-diffuser" aria-label="Reference 5, Janner, Du, Tenenbaum, and Levine">[5]</a>.</div></li>
         <li><span class="year">2023</span><div><i>Decision Diffuser</i> paired state diffusion with inverse dynamics <a class="cite" href="#ref-decision-diffuser" aria-label="Reference 6, Ajay et al.">[6]</a>. <i>UniPi</i> planned in video <a class="cite" href="#ref-unipi" aria-label="Reference 7, Du et al.">[7]</a>. <i>Diffusion Policy</i> learned sequences of robot actions <a class="cite" href="#ref-diffusion-policy" aria-label="Reference 8, Chi et al.">[8]</a>.</div></li>
         <li><span class="year">2025</span><div>Liang and colleagues’ <i>DexHandDiff</i> used joint state–action diffusion to address physically implausible plans, such as an object moving before the hand touches it <a class="cite" href="#ref-dexhanddiff" aria-label="Reference 9, Liang et al.">[9]</a>.</div></li>

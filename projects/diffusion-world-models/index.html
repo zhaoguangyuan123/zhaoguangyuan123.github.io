@@ -64,7 +64,7 @@
     .intro { margin-top: 17px; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.44; max-width: 38ch; }
     figure img, video { display: block; width: 100%; height: auto; border-radius: 4px; }
     video { background: #18252e; }
-    .hero video { aspect-ratio: 4/3; }
+    .hero video { aspect-ratio: 816/732; }
     figcaption { color: var(--muted); margin-top: 7px; font-size: 15px; line-height: 1.45; }
     .byline { margin-top: 20px; max-width: 80ch; font-size: 14px; color: var(--muted); }
     section { border-top: 1px solid var(--rule); margin-top: 46px; padding-top: 26px; scroll-margin-top: 18px; }
@@ -91,8 +91,7 @@
       padding-inline-start: 12ch; text-indent: -12ch;
     }
     .bibtex-url { word-break: break-all; }
-    .archive h3 { margin-bottom: 8px; }
-    .archive video { height: 210px; object-fit: contain; background: #fff; }
+    .archive video { aspect-ratio: 816/576; }
     details { border-top: 1px solid var(--rule); padding: 0 2px; margin-top: 13px; }
     summary { padding-block: 13px; font-weight: 650; cursor: pointer; }
     details[open] > summary { color: var(--accent); }
@@ -245,13 +244,11 @@
     @media (max-width: 700px) {
       main, .masthead, footer { width: min(100% - 36px, 540px); }
       .hero { grid-template-columns: 1fr; gap: 18px; margin-top: 28px; }
-      .hero video { max-height: 330px; object-fit: contain; }
       h1 { font-size: clamp(36px, 9vw, 52px); }
       .byline { margin-top: 14px; }
       section { margin-top: 32px; padding-top: 20px; }
       .pair { grid-template-columns: 1fr; gap: 20px; }
       .timeline li { grid-template-columns: 46px 1fr; gap: 8px; padding-inline: 26px 8px; }
-      .archive video { height: auto; max-height: 260px; }
     }
   </style>
 </head>
@@ -273,7 +270,7 @@
         <p class="intro">How can a robot find a sequence of states it can move through to reach a goal? In 2020, we showed an early use of diffusion models for state-space planning in dexterous manipulation.</p>
       </div>
       <figure>
-        <video id="hero-video" controls muted playsinline loop preload="metadata" width="408" height="306" poster="media/cube_turn.jpg" src="media/cube_turn.mp4" aria-label="Simulated robot hand turning a cube in its palm"></video>
+        <video id="hero-video" controls muted playsinline loop preload="metadata" width="816" height="732" poster="media/cube_turn_poster.jpg?v=1b4cbfcfc398" src="media/cube_turn.mp4?v=7b5d15eaba6d" aria-label="Simulated robot hand turning a cube in its palm"></video>
         <figcaption>A simulated Shadow Hand turns a cube in its palm. At each move, the planner samples a sequence of finger positions and cube poses.</figcaption>
       </figure>
     </div>
@@ -283,7 +280,7 @@
       <h2 id="method-title">1. How our diffusion world planner works</h2>
       <p class="section-intro">In the example below, the goal is a target orientation for the cube. Starting from the current grasp, the diffusion model refines a noisy sequence of future hand and cube states into a 15-step plan. The demonstrations guide which motions the model proposes, and the goal guides where the turn should end.</p>
       <figure>
-        <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg" src="media/planning_sequence.mp4" aria-label="Plan initialization, trajectory refinement, and the refined state-space plan" aria-describedby="planning-caption">
+        <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg?v=96354239cd92" src="media/planning_sequence.mp4?v=afe9dcde8b97" aria-label="Plan initialization, trajectory refinement, and the refined state-space plan" aria-describedby="planning-caption">
           <track kind="chapters" srclang="en" label="Planning stages" src="media/planning_stages.vtt" default>
         </video>
         <figcaption id="planning-caption">The orange curve is the current plan for the cube angle. Faint curves show earlier estimates of that same plan, and the dashed line marks the goal. The heatmap shows how all 36 state coordinates change together.</figcaption>
@@ -348,7 +345,7 @@
       <h2 id="turn-title">2. From a state-space plan to finger movements</h2>
       <p class="section-intro">The plan specifies how the hand and cube should move together. Given the current state and the first planned state, the inverse-dynamics model produces a motor command for the fingers. After that move, the planner observes the new grasp and samples the next trajectory.</p>
       <figure>
-        <video class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/closed_loop_turn.jpg" src="media/closed_loop_turn.mp4" aria-label="Execution and replanning as the hand turns the cube" aria-describedby="control-caption"></video>
+        <video class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/closed_loop_turn.jpg?v=3619a8fc1e28" src="media/closed_loop_turn.mp4?v=4eb088343998" aria-label="Execution and replanning as the hand turns the cube" aria-describedby="control-caption"></video>
         <figcaption id="control-caption">The <span class="key-actual">blue line</span> traces the cube’s motion so far. The <span class="key-plan">orange line</span> shows the next 15 steps the planner imagines from the hand’s current grasp. In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</figcaption>
       </figure>
       <details class="method-fold" id="planner-comparison">
@@ -419,14 +416,12 @@
         <summary>Watch the original 2020 visualizations</summary>
         <p>These animations use the project’s original 2020 visualization code.</p>
         <div class="pair archive">
-          <figure>
-            <h3 id="archive-refinement">Trajectory refinement</h3>
-            <video controls muted playsinline loop preload="none" poster="media/original2020_langevin_poster.jpg" src="media/original2020_langevin.mp4" aria-labelledby="archive-refinement"></video>
-            <figcaption>Each frame shows another refinement of the same plan. The columns are steps into the future.</figcaption>
+          <figure id="archive-refinement">
+            <video controls muted playsinline loop preload="none" poster="media/original2020_langevin_poster.jpg?v=ebb1b0bbe0fd" src="media/original2020_langevin.mp4?v=a41a6c49934b" width="816" height="576" aria-label="A single state-space plan from initialization through refinement"></video>
+            <figcaption>The first column is the observed state. The next 15 columns show the planned states, and the last column marks the target orientation.</figcaption>
           </figure>
-          <figure>
-            <h3 id="archive-replanning">Execution and replanning</h3>
-            <video controls muted playsinline loop preload="none" poster="media/original2020_timelapse_poster.jpg" src="media/original2020_timelapse.mp4" aria-labelledby="archive-replanning"></video>
+          <figure id="archive-replanning">
+            <video controls muted playsinline loop preload="none" poster="media/original2020_timelapse_poster.jpg?v=12b460a3daae" src="media/original2020_timelapse.mp4?v=a0212ff1c8b9" width="816" height="576" aria-label="Execution and replanning in the original visualization"></video>
             <figcaption>The cursor advances after each action. Executed states appear to its left and the new plan extends to its right.</figcaption>
           </figure>
         </div>

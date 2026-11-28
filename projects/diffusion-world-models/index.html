@@ -74,6 +74,10 @@
     .key-actual { color: var(--blue); }
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-block: 16px; }
     .pair video, .wide-video { aspect-ratio: 16/9; object-fit: contain; background: #fff; }
+    #closed-loop-video { aspect-ratio: auto 1440/1072; }
+    @media (max-width: 600px) {
+      #closed-loop-video { aspect-ratio: auto 720/1440; }
+    }
     .cite { white-space: nowrap; font-size: .88em; text-decoration: none; }
     .references { margin: 0; padding-left: 2em; max-width: 84ch; }
     .references li { padding: 4px 0 8px 3px; scroll-margin-block: 16px; }
@@ -345,8 +349,12 @@
       <h2 id="turn-title">2. From a state-space plan to finger movements</h2>
       <p class="section-intro">The plan specifies how the hand and cube should move together. Given the current state and the first planned state, the inverse-dynamics model produces a motor command for the fingers. After that move, the planner observes the new grasp and samples the next trajectory.</p>
       <figure>
-        <video class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/closed_loop_turn.jpg?v=3619a8fc1e28" src="media/closed_loop_turn.mp4?v=4eb088343998" aria-label="Execution and replanning as the hand turns the cube" aria-describedby="control-caption"></video>
-        <figcaption id="control-caption">The <span class="key-actual">blue line</span> traces the cube’s motion so far. The <span class="key-plan">orange line</span> shows the next 15 steps the planner imagines from the hand’s current grasp. In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</figcaption>
+        <video id="closed-loop-video" controls muted playsinline loop preload="metadata" width="1440" height="1072"
+               poster="media/closed_loop_turn.jpg?v=803fd55ea818" aria-label="Closed-loop diffusion planning" aria-describedby="control-caption">
+          <source media="(max-width: 600px)" src="media/closed_loop_turn_portrait.mp4?v=64bf48ec8952" type="video/mp4" data-poster="media/closed_loop_turn_portrait.jpg?v=e58160ba9685">
+          <source src="media/closed_loop_turn.mp4?v=9a081e04783f" type="video/mp4">
+        </video>
+        <figcaption id="control-caption">The hand shows the result of the latest action. The angle plot compares <span class="key-actual">observed motion</span> with the <span class="key-plan">15-step plan</span>. The heatmap shows past states to the left of the cursor and the current plan to its right. In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</figcaption>
       </figure>
       <details class="method-fold" id="planner-comparison">
         <summary><span class="figure-number">Figure 2.</span> How does our diffusion planning compare with model predictive control?</summary>
@@ -500,6 +508,21 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape') hideCitation(); });
     window.addEventListener('scroll', hideCitation, {passive: true});
     window.addEventListener('resize', hideCitation);
+
+    const controlVideo = document.getElementById('closed-loop-video');
+    const portraitSource = controlVideo.querySelector('source[media]');
+    const portraitLayout = window.matchMedia(portraitSource.media);
+    const landscapePoster = controlVideo.poster;
+    function updateControlPoster() {
+      controlVideo.poster = portraitLayout.matches ? portraitSource.dataset.poster : landscapePoster;
+    }
+    updateControlPoster();
+    // Choose a new layout before playback. Keep the loaded movie once a reader starts watching.
+    portraitLayout.addEventListener('change', () => {
+      if (!controlVideo.paused || controlVideo.played.length || controlVideo.currentTime > 0) return;
+      updateControlPoster();
+      controlVideo.load();
+    });
 
     const demo = document.getElementById('hero-video');
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

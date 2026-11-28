@@ -116,13 +116,18 @@
     .planner-grid h3 { margin: 3px 0 10px; }
     .planner-grid img { border: 1px solid var(--rule); background: #fbfaf7; }
     .planner-grid figcaption { margin-top: 10px; }
-    .node-key { display: flex; gap: 8px 20px; flex-wrap: wrap; margin: 16px 0 8px; font-size: 15px; }
-    .node-key span { display: inline-flex; gap: 6px; align-items: baseline; }
-    .node-key i { font: italic 1.15em Georgia, serif; font-weight: 600; }
-    .node-key .state { color: var(--blue); }
-    .node-key .action { color: var(--accent); }
-    .node-key .reward { color: #316345; }
-    @media (prefers-color-scheme: dark) { .node-key .reward { color: #a2dcb3; } }
+    .node-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 8px; font-size: 15px; }
+    .node-key span { display: inline-flex; gap: 4px; align-items: center; }
+    .node-key svg { width: 36px; height: 31px; stroke-width: 1.6; }
+    .node-key text { font: italic 26px Georgia, "Times New Roman", serif; text-anchor: middle; fill: currentColor; stroke: none; }
+    .node-key .state { fill: #dcebf1; stroke: #426b80; color: #193e51; }
+    .node-key .action { fill: #f8dfce; stroke: #a45c36; color: #6b321b; }
+    .node-key .reward { fill: #e2eddf; stroke: #557550; color: #294c31; }
+    @media (prefers-color-scheme: dark) {
+      .node-key .state { fill: #213f4e; stroke: #93c7de; color: #d2ecfa; }
+      .node-key .action { fill: #503529; stroke: #e9a67c; color: #ffe0ca; }
+      .node-key .reward { fill: #2b4135; stroke: #99c6a2; color: #d3f0dc; }
+    }
     .sampling { margin: 20px 0; border-inline-start: 3px solid var(--rule); padding-inline-start: clamp(10px, 2vw, 20px); }
     .sampling h3 { margin-bottom: 4px; }
     .sampling p { max-width: 74ch; }
@@ -370,10 +375,22 @@
             <figcaption>Hold the start fixed and refine the future states along the dashed line. Inverse dynamics turns each adjacent pair of states into an action.</figcaption>
           </figure>
         </div>
-        <div class="node-key" aria-label="Diagram symbols">
-          <span><i class="state">s</i> state</span>
-          <span><i class="action">a</i> action</span>
-          <span><i class="reward">r</i> reward</span>
+        <div class="node-key" role="group" aria-label="Diagram symbols">
+          <span>
+            <svg class="state" viewBox="-26 -22 52 44" role="img" aria-label="s in a circle">
+              <circle r="19.7"></circle><text y="7">s</text>
+            </svg> state
+          </span>
+          <span>
+            <svg class="action" viewBox="-26 -22 52 44" role="img" aria-label="a in a diamond">
+              <path d="M0 -20 24 0 0 20 -24 0Z" stroke-linejoin="round"></path><text y="7">a</text>
+            </svg> action
+          </span>
+          <span>
+            <svg class="reward" viewBox="-26 -22 52 44" role="img" aria-label="r in a rounded rectangle">
+              <rect x="-20" y="-17" width="40" height="34" rx="6"></rect><text y="7">r</text>
+            </svg> reward
+          </span>
         </div>
         <p>Both planners execute the first action, observe the new state, and plan again.</p>
         <div class="sampling">

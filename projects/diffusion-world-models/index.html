@@ -96,6 +96,96 @@
     summary { padding-block: 13px; font-weight: 650; cursor: pointer; }
     details[open] > summary { color: var(--accent); }
     details > p { max-width: 74ch; margin: 0 0 14px; }
+    .method-fold { scroll-margin-top: 20px; }
+    .method-fold figcaption { color: var(--body); }
+    .planner-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .planner-grid h3 { margin: 3px 0 10px; }
+    .planner-grid img { border: 1px solid var(--rule); background: #fbfaf7; }
+    .planner-grid figcaption { margin-top: 10px; }
+    .node-key { display: flex; gap: 8px 20px; flex-wrap: wrap; margin: 16px 0 8px; font-size: 15px; }
+    .node-key span { display: inline-flex; gap: 6px; align-items: baseline; }
+    .node-key i { font: italic 1.15em Georgia, serif; font-weight: 600; }
+    .node-key .state { color: var(--blue); }
+    .node-key .action { color: var(--accent); }
+    .node-key .reward { color: #316345; }
+    @media (prefers-color-scheme: dark) { .node-key .reward { color: #a2dcb3; } }
+    .sampling { margin: 20px 0; border-inline-start: 3px solid var(--rule); padding-inline-start: clamp(10px, 2vw, 20px); }
+    .sampling h3 { margin-bottom: 4px; }
+    .sampling p { max-width: 74ch; }
+    .sampling ol, .readout { margin: 12px 0 0; padding: 0; list-style: none; }
+    .sampling ol { display: grid; gap: 7px; }
+    .sampling li { display: grid; grid-template-columns: 12em max-content; align-items: baseline; gap: 0 12px; }
+    .readout { display: flex; flex-wrap: wrap; gap: 5px 30px; padding-block-start: 10px; border-top: 1px solid var(--rule); }
+    .method-fold math { color: var(--ink); font-size: 1.12em; }
+    .notation { width: min(100%, 74ch); margin: 16px 0 6px; border-collapse: collapse; font-size: 15px; }
+    .notation caption { text-align: left; color: var(--ink); font-weight: 700; padding-bottom: 5px; }
+    .notation th, .notation td { text-align: left; border-top: 1px solid var(--rule); padding: 6px 14px 6px 0; vertical-align: baseline; }
+    .notation thead { color: var(--muted); }
+    .notation tbody th { font: normal 1.11em Georgia, serif; white-space: nowrap; color: var(--ink); }
+    .notation var { font-family: Georgia, serif; }
+    @media (max-width: 700px) {
+      .planner-grid { grid-template-columns: 1fr; gap: 20px; }
+      .sampling { font-size: 16px; }
+      .notation th, .notation td { padding-right: 8px; }
+    }
+    @media (max-width: 540px) {
+      .sampling ol { gap: 12px; }
+      .sampling li { grid-template-columns: 1fr; gap: 2px; }
+    }
+    .reachability-figure { container-type: inline-size; margin-block: 12px 20px; }
+    .reachability-path {
+      display: grid;
+      grid-template-columns: minmax(84px, 3fr) minmax(10px, .75fr) auto minmax(8px, .55fr) auto minmax(8px, .55fr) auto minmax(10px, .75fr) minmax(84px, 3fr);
+      align-items: center; gap: 6px clamp(2px, .6vw, 7px); max-width: 800px; margin-inline: auto;
+    }
+    .reachability-start { --end-column: 1; }
+    .reachability-goal { --end-column: 9; }
+    .reachability-photo { grid-column: var(--end-column); grid-row: 1; aspect-ratio: 4 / 3; object-fit: cover; }
+    .reachability-end {
+      grid-column: var(--end-column); grid-row: 2; text-align: center;
+      color: var(--ink); font-weight: 600; line-height: 1.2;
+    }
+    .reachability-end > :last-child { font: 1.3rem/1 Georgia, serif; }
+    .reachability-path sub { font-size: .66em; }
+    .reachability-middle-label {
+      grid-column: 3 / 8; grid-row: 1; position: relative; transform: translateY(-46px);
+      border-bottom: 1px solid var(--rule); padding-bottom: 4px;
+      text-align: center; color: var(--muted); font-size: .875rem; line-height: 1.25;
+    }
+    .reachability-middle-label::before, .reachability-middle-label::after {
+      content: ""; position: absolute; bottom: -5px; height: 5px; border-left: 1px solid var(--rule);
+    }
+    .reachability-middle-label::before { left: 0; }
+    .reachability-middle-label::after { right: 0; }
+    .reachability-step { grid-column: var(--column); grid-row: 1; }
+    .reachability-node {
+      display: grid; place-items: center; justify-self: center; min-width: 42px; height: 44px;
+      padding-inline: 5px; border: 1.5px dashed currentColor; border-radius: 6px;
+      color: var(--blue); font: 1.4rem/1 Georgia, serif;
+    }
+    .reachability-arrow { position: relative; height: 1px; background: var(--muted); }
+    .reachability-arrow::after {
+      content: ""; position: absolute; right: 0; top: 50%; width: 5px; height: 5px;
+      border: solid var(--muted); border-width: 1px 1px 0 0; transform: translateY(-50%) rotate(45deg);
+    }
+    .reachability-ellipsis { color: var(--muted); font: 1.3rem/1 Georgia, serif; }
+    @container (max-width: 540px) {
+      .reachability-path {
+        grid-template-columns: auto minmax(8px, 1fr) auto minmax(6px, .7fr) auto minmax(6px, .7fr) auto minmax(8px, 1fr) auto;
+        gap: 10px 2px;
+      }
+      .reachability-photo { width: 100%; max-width: 165px; }
+      .reachability-photo.reachability-start { grid-column: 1 / 5; }
+      .reachability-photo.reachability-goal { grid-column: 6 / 10; justify-self: end; }
+      .reachability-end { display: contents; }
+      .reachability-end > span { grid-column: var(--end-column); text-align: center; }
+      .reachability-end > :first-child { grid-row: 2; font-size: .875rem; }
+      .reachability-end > :last-child { grid-row: 3; }
+      .reachability-step { grid-row: 3; }
+      .reachability-middle-label { grid-row: 2; transform: none; }
+      .reachability-node { min-width: 32px; height: 36px; padding-inline: 4px; }
+    }
+    .figure-number { color: var(--accent); }
     .timeline { list-style: none; margin: 0; padding: 0; }
     .timeline li {
       --row-pad: 12px;
@@ -185,6 +275,35 @@
         <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg" src="media/planning_sequence.mp4" aria-label="Three stages of the diffusion planner" aria-describedby="planning-caption"></video>
         <figcaption id="planning-caption">Watch the orange curve settle near the dashed target angle. The heatmap shows how the same updates change the rest of the plan, including the hand joints.</figcaption>
       </figure>
+      <details class="method-fold" id="reachability">
+        <summary><span class="figure-number">Figure 1.</span> Which states connect the start to the goal?</summary>
+        <figure class="reachability-figure">
+          <div class="reachability-path" role="img" aria-label="An example starting grasp and goal grasp illustrate the endpoints. From the observed start state s subscript zero, the planner must find intermediate states s subscript one through s subscript g minus one that lead to goal state s subscript g.">
+            <img class="reachability-photo reachability-start" src="media/cube_turn.jpg" alt="Example starting grasp" width="408" height="306" loading="lazy">
+            <span class="reachability-end reachability-start"><span>Start</span> <span><var>s</var><sub>0</sub></span></span>
+            <span class="reachability-middle-label">Intermediate states</span>
+            <span class="reachability-step reachability-arrow" style="--column: 2"></span>
+            <span class="reachability-step reachability-node" style="--column: 3"><span><var>s</var><sub>1</sub></span></span>
+            <span class="reachability-step reachability-arrow" style="--column: 4"></span>
+            <span class="reachability-step reachability-ellipsis" style="--column: 5">⋯</span>
+            <span class="reachability-step reachability-arrow" style="--column: 6"></span>
+            <span class="reachability-step reachability-node" style="--column: 7"><span><var>s</var><sub><var>g</var>−1</sub></span></span>
+            <span class="reachability-step reachability-arrow" style="--column: 8"></span>
+            <img class="reachability-photo reachability-goal" src="media/reachability_goal.jpg" alt="Example goal grasp" width="408" height="306" loading="lazy">
+            <span class="reachability-end reachability-goal"><span>Goal</span> <span><var>s</var><sub><var>g</var></sub></span></span>
+          </div>
+          <figcaption>Take the second grasp as the goal. A plan must connect the two grasps through states the hand can reach, one action at a time.</figcaption>
+        </figure>
+        <table class="notation">
+          <caption>Reachability notation</caption>
+          <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><var>s</var><sub>0</sub></th><td>The observed starting state.</td></tr>
+            <tr><th scope="row"><var>s</var><sub>1</sub>, …, <var>s</var><sub>g−1</sub></th><td>The intermediate states the planner must find.</td></tr>
+            <tr><th scope="row"><var>s</var><sub>g</sub></th><td>A desired end state, illustrated here by the second grasp.</td></tr>
+          </tbody>
+        </table>
+      </details>
       <details>
         <summary>What the models learn from demonstrations</summary>
         <p>We adapted Du and colleagues’ energy-based planner <a class="cite" href="#ref-energy" aria-label="Reference 1, Du, Lin, and Mordatch">[1]</a> to use Song and Ermon’s denoising score model and annealed Langevin sampling <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a>.</p>
@@ -199,6 +318,59 @@
         <video class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/closed_loop_turn.jpg" src="media/closed_loop_turn.mp4" aria-label="Animation of the hand turning a cube while the planner updates its trajectory"></video>
         <figcaption>The <span class="key-actual">blue line</span> traces the cube’s motion so far. The <span class="key-plan">orange line</span> shows the next 15 steps the planner imagines from the hand’s current grasp. In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</figcaption>
       </figure>
+      <details class="method-fold" id="planner-comparison">
+        <summary><span class="figure-number">Figure 2.</span> How does diffusion planning compare with model predictive control?</summary>
+        <div class="planner-grid">
+          <figure>
+            <h3>Action-conditioned MPC</h3>
+            <img src="media/action_mpc.svg" width="360" height="200" loading="lazy" alt="Each candidate action and the current state predict the next state and its reward. The rollout repeats for the second action.">
+            <figcaption>Roll out candidate action sequences in a forward model. Choose the one with the highest predicted total reward.</figcaption>
+          </figure>
+          <figure>
+            <h3>Our diffusion planner</h3>
+            <img src="media/diffusion_planner.svg" width="360" height="200" loading="lazy" alt="Each future state contributes a goal reward. Each neighboring pair of states determines the action that connects them.">
+            <figcaption>Hold the start fixed and refine the future states along the dashed line. Inverse dynamics turns each adjacent pair of states into an action.</figcaption>
+          </figure>
+        </div>
+        <div class="node-key" aria-label="Diagram symbols">
+          <span><i class="state">s</i> state</span>
+          <span><i class="action">a</i> action</span>
+          <span><i class="reward">r</i> reward</span>
+        </div>
+        <p>Both planners execute the first action, observe the new state, and plan again.</p>
+        <div class="sampling">
+          <h3>One diffusion update</h3>
+          <p>Hold the observation <var>s</var><sub>0</sub> fixed. At iteration <var>k</var>, update all <var>H</var> future states in three steps.</p>
+          <ol>
+            <li><span>Add noise</span>
+              <math><mi>U</mi><mo>=</mo><msubsup><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>H</mi></mrow><mi>k</mi></msubsup><mo>+</mo><msqrt><mn>2</mn><msub><mi>η</mi><mi>k</mi></msub></msqrt><msub><mi>ε</mi><mi>k</mi></msub></math>
+            </li>
+            <li><span>Follow the goal reward</span>
+              <math><mi>V</mi><mo>=</mo><mi>U</mi><mo>+</mo><msub><mi>η</mi><mi>k</mi></msub><msub><mo>∇</mo><mi>U</mi></msub><mi>R</mi><mo>(</mo><mi>U</mi><mo>,</mo><mi>g</mi><mo>)</mo></math>
+            </li>
+            <li><span>Apply transition scores</span>
+              <math><msubsup><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>H</mi></mrow><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><mi>V</mi><mo>+</mo><msub><mi>η</mi><mi>k</mi></msub><msub><mi>F</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>s</mi><mn>0</mn></msub><mo>,</mo><mi>V</mi><mo>)</mo></math>
+            </li>
+          </ol>
+          <div class="readout">
+            <math aria-label="Action a at step t equals inverse dynamics applied to states t and t plus one"><msub><mi>a</mi><mi>t</mi></msub><mo>=</mo><msub><mi mathvariant="normal">IDM</mi><mi>φ</mi></msub><mo>(</mo><msub><mi>s</mi><mi>t</mi></msub><mo>,</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></math>
+            <math aria-label="Reward at t plus one equals the reward function evaluated at the next state and the goal"><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>r</mi><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mi>g</mi><mo>)</mo></math>
+          </div>
+        </div>
+        <table class="notation">
+          <caption>Planner notation</caption>
+          <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><var>s</var><sub>1:H</sub>, <var>g</var></th><td>The next <var>H</var> states and the target that guides them.</td></tr>
+            <tr><th scope="row"><var>a</var><sub>t</sub>, <var>r</var><sub>t+1</sub></th><td>The action at step <var>t</var> and the reward for the next state.</td></tr>
+            <tr><th scope="row"><var>η</var><sub>k</sub>, <var>ε</var><sub>k</sub></th><td>The step size and Gaussian noise at refinement iteration <var>k</var>.</td></tr>
+            <tr><th scope="row"><var>U</var>, <var>V</var></th><td>The trajectory after adding noise and after applying goal guidance, respectively.</td></tr>
+            <tr><th scope="row"><var>R</var></th><td>The trajectory reward, with extra weight on the final state’s distance to the goal.</td></tr>
+            <tr><th scope="row"><var>F</var><sub>θ</sub></th><td>The learned score. Each interior state receives a contribution from each neighboring transition.</td></tr>
+            <tr><th scope="row">IDM<sub>φ</sub></th><td>The learned inverse dynamics model maps two consecutive states to a motor command.</td></tr>
+          </tbody>
+        </table>
+      </details>
     </section>
 
     <section id="timeline" aria-labelledby="timeline-title">
@@ -253,6 +425,13 @@
   <footer>Guangyuan Zhao · Apple AI/ML internship, 2020</footer>
   <div class="citation-preview" id="citation-preview" role="tooltip" hidden></div>
   <script>
+    function openLinkedFigure() {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.matches('details.method-fold')) target.open = true;
+    }
+    openLinkedFigure();
+    window.addEventListener('hashchange', openLinkedFigure);
+
     const preview = document.getElementById('citation-preview');
     let currentCitation;
     let hideTimer;

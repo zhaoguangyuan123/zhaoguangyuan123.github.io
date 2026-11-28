@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200" role="img" aria-labelledby="action_mpc-title action_mpc-desc">
+  <title id="action_mpc-title">Action-conditioned MPC</title>
+  <desc id="action_mpc-desc">Each proposed action and its current state predict both the next state and the reward. This repeats for a second action.</desc>
+  <defs>
+    <marker id="action_mpc-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto">
+      <path d="M0 0 7.5 4 0 8 1.9 4Z" fill="#465862"/>
+    </marker>
+    <style>
+      .arrow { fill: none; stroke: #465862; stroke-width: 1.8; marker-end: url(#action_mpc-arrow); }
+      .state { fill: #dcebf1; stroke: #426b80; }
+      .action { fill: #f8dfce; stroke: #a45c36; }
+      .reward { fill: #e2eddf; stroke: #557550; }
+      .symbol { font-family: Georgia, 'Times New Roman', serif; font-size: 24px; font-style: italic; text-anchor: middle; }
+      .index { font-size: 15px; font-style: normal; }
+
+      @media (prefers-color-scheme: dark) {
+        .canvas { fill: #202a2d; }
+        .arrow { stroke: #c2d0d4; }
+        marker path { fill: #c2d0d4; }
+        .state { fill: #213f4e; stroke: #93c7de; }
+        .action { fill: #503529; stroke: #e9a67c; }
+        .reward { fill: #2b4135; stroke: #99c6a2; }
+        .state + text { fill: #d2ecfa; }
+        .action + text { fill: #ffe0ca; }
+        .reward + text { fill: #d3f0dc; }
+      }
+    </style>
+  </defs>
+  <rect class="canvas" width="360" height="200" fill="#faf9f6"/>
+  <path class="arrow" d="M49.70 149.00 L157.30 149.00"/>
+  <path class="arrow" d="M35.39 127.91 L58.13 70.79"/>
+  <path class="arrow" d="M148.09 68.81 L171.61 127.91"/>
+  <path class="arrow" d="M114.00 51.00 L89.00 51.00"/>
+  <path class="arrow" d="M202.70 149.00 L310.30 149.00"/>
+  <path class="arrow" d="M188.39 127.91 L211.13 70.79"/>
+  <path class="arrow" d="M301.09 68.81 L324.61 127.91"/>
+  <path class="arrow" d="M267.00 51.00 L242.00 51.00"/>
+  <g transform="translate(27 149)">
+    <circle class="state" r="19.7" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#193e51">s<tspan class="index" dy="4.5">0</tspan></text>
+  </g>
+  <g transform="translate(180 149)">
+    <circle class="state" r="19.7" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#193e51">s<tspan class="index" dy="4.5">1</tspan></text>
+  </g>
+  <g transform="translate(333 149)">
+    <circle class="state" r="19.7" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#193e51">s<tspan class="index" dy="4.5">2</tspan></text>
+  </g>
+  <g transform="translate(141 51)">
+    <path class="action" d="M0 -20 24 0 0 20 -24 0Z" stroke-width="1.6" stroke-linejoin="round"/>
+    <text class="symbol" y="6" fill="#6b321b">a<tspan class="index" dy="4.5">0</tspan></text>
+  </g>
+  <g transform="translate(294 51)">
+    <path class="action" d="M0 -20 24 0 0 20 -24 0Z" stroke-width="1.6" stroke-linejoin="round"/>
+    <text class="symbol" y="6" fill="#6b321b">a<tspan class="index" dy="4.5">1</tspan></text>
+  </g>
+  <g transform="translate(66 51)">
+    <rect class="reward" x="-20" y="-17" width="40" height="34" rx="6" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#294c31">r<tspan class="index" dy="4.5">1</tspan></text>
+  </g>
+  <g transform="translate(219 51)">
+    <rect class="reward" x="-20" y="-17" width="40" height="34" rx="6" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#294c31">r<tspan class="index" dy="4.5">2</tspan></text>
+  </g>
+</svg>

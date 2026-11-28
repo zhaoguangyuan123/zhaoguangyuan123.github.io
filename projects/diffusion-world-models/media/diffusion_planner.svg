@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200" role="img" aria-labelledby="diffusion_planner-title diffusion_planner-desc">
+  <title id="diffusion_planner-title">Our diffusion planner</title>
+  <desc id="diffusion_planner-desc">Dashed links join states in one plan. The observed state anchors the jointly refined future states. Each future state determines a goal reward. Inverse dynamics maps each adjacent state pair to its action.</desc>
+  <defs>
+    <marker id="diffusion_planner-arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto">
+      <path d="M0 0 7.5 4 0 8 1.9 4Z" fill="#465862"/>
+    </marker>
+    <style>
+      .arrow { fill: none; stroke: #465862; stroke-width: 1.8; marker-end: url(#diffusion_planner-arrow); }
+      .plan { fill: none; stroke: #628399; stroke-width: 2; stroke-dasharray: 4 3; }
+      .state { fill: #dcebf1; stroke: #426b80; }
+      .action { fill: #f8dfce; stroke: #a45c36; }
+      .reward { fill: #e2eddf; stroke: #557550; }
+      .symbol { font-family: Georgia, 'Times New Roman', serif; font-size: 24px; font-style: italic; text-anchor: middle; }
+      .index { font-size: 15px; font-style: normal; }
+
+      @media (prefers-color-scheme: dark) {
+        .canvas { fill: #202a2d; }
+        .arrow { stroke: #c2d0d4; }
+        marker path { fill: #c2d0d4; }
+        .plan { stroke: #94b6c8; }
+        .state { fill: #213f4e; stroke: #93c7de; }
+        .action { fill: #503529; stroke: #e9a67c; }
+        .reward { fill: #2b4135; stroke: #99c6a2; }
+        .state + text { fill: #d2ecfa; }
+        .action + text { fill: #ffe0ca; }
+        .reward + text { fill: #d3f0dc; }
+      }
+    </style>
+  </defs>
+  <rect class="canvas" width="360" height="200" fill="#faf9f6"/>
+  <path class="plan" d="M47.40 98.00 L159.60 98.00"/>
+  <path class="plan" d="M200.40 98.00 L312.60 98.00"/>
+  <path class="arrow" d="M180.00 75.30 L180.00 51.00"/>
+  <path class="arrow" d="M333.00 75.30 L333.00 51.00"/>
+  <path class="arrow" d="M43.86 113.20 L89.75 154.60"/>
+  <path class="arrow" d="M163.14 113.20 L117.25 154.60"/>
+  <path class="arrow" d="M196.86 113.20 L242.75 154.60"/>
+  <path class="arrow" d="M316.14 113.20 L270.25 154.60"/>
+  <g transform="translate(27 98)">
+    <circle class="state" r="19.7" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#193e51">s<tspan class="index" dy="4.5">0</tspan></text>
+  </g>
+  <g transform="translate(180 98)">
+    <circle class="state" r="19.7" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#193e51">s<tspan class="index" dy="4.5">1</tspan></text>
+  </g>
+  <g transform="translate(333 98)">
+    <circle class="state" r="19.7" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#193e51">s<tspan class="index" dy="4.5">2</tspan></text>
+  </g>
+  <g transform="translate(103.5 167)">
+    <path class="action" d="M0 -20 24 0 0 20 -24 0Z" stroke-width="1.6" stroke-linejoin="round"/>
+    <text class="symbol" y="6" fill="#6b321b">a<tspan class="index" dy="4.5">0</tspan></text>
+  </g>
+  <g transform="translate(256.5 167)">
+    <path class="action" d="M0 -20 24 0 0 20 -24 0Z" stroke-width="1.6" stroke-linejoin="round"/>
+    <text class="symbol" y="6" fill="#6b321b">a<tspan class="index" dy="4.5">1</tspan></text>
+  </g>
+  <g transform="translate(180 31)">
+    <rect class="reward" x="-20" y="-17" width="40" height="34" rx="6" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#294c31">r<tspan class="index" dy="4.5">1</tspan></text>
+  </g>
+  <g transform="translate(333 31)">
+    <rect class="reward" x="-20" y="-17" width="40" height="34" rx="6" stroke-width="1.6"/>
+    <text class="symbol" y="6" fill="#294c31">r<tspan class="index" dy="4.5">2</tspan></text>
+  </g>
+</svg>

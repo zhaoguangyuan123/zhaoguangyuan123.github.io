@@ -98,6 +98,16 @@
     details[open] > summary { color: var(--accent); }
     details > p { max-width: 74ch; margin: 0 0 14px; }
     .method-fold { scroll-margin-top: 20px; }
+    .training-elements { margin: 0 0 16px; }
+    .training-elements > div {
+      display: grid; grid-template-columns: 11rem minmax(0, 62ch); align-items: baseline;
+      gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--rule);
+    }
+    .training-elements dt { color: var(--ink); font-weight: 650; }
+    .training-elements dd { margin: 0; }
+    @media (max-width: 620px) {
+      .training-elements > div { grid-template-columns: 1fr; }
+    }
     .method-fold figcaption { color: var(--body); }
     .planner-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .planner-grid h3 { margin: 3px 0 10px; }
@@ -307,10 +317,30 @@
           </tbody>
         </table>
       </details>
-      <details>
-        <summary>What the models learn from demonstrations</summary>
-        <p>We adapted Du and colleagues’ energy-based planner <a class="cite" href="#ref-energy" aria-label="Reference 1, Du, Lin, and Mordatch">[1]</a> to use Song and Ermon’s denoising score model and annealed Langevin sampling <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a>.</p>
-        <p>A soft actor-critic (SAC) policy <a class="cite" href="#ref-sac" aria-label="Reference 3, Haarnoja, Zhou, Abbeel, and Levine">[3]</a> supplied demonstrations in the simulated Shadow Hand cube task <a class="cite" href="#ref-pddm" aria-label="Reference 4, Nagabandi, Konolige, Levine, and Kumar">[4]</a>. Each state describes the finger joints and the cube’s pose and velocity. The score model learns from consecutive states. The inverse-dynamics model learns the motor command that produced a transition.</p>
+      <details class="method-fold" id="learning-the-planner">
+        <summary>How do we learn this diffusion planner?</summary>
+        <dl class="training-elements">
+          <div>
+            <dt>Learning approach</dt>
+            <dd><strong>Imitation learning in state space.</strong> We learn which transitions are typical of the demonstrator’s behavior. We supply the task goal when we plan.</dd>
+          </div>
+          <div>
+            <dt>Demonstration data</dt>
+            <dd>A soft actor-critic (SAC) policy <a class="cite" href="#ref-sac" aria-label="Reference 3, Haarnoja, Zhou, Abbeel, and Levine">[3]</a> controlled a simulated Shadow Hand <a class="cite" href="#ref-pddm" aria-label="Reference 4, Nagabandi, Konolige, Levine, and Kumar">[4]</a>. Each example records two consecutive states (finger joints, cube pose and velocity) and the motor command between them.</dd>
+          </div>
+          <div>
+            <dt>Diffusion model</dt>
+            <dd>We add Gaussian noise to each state pair and train a denoising score model to point back toward transitions like those in the demonstrations. <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a></dd>
+          </div>
+          <div>
+            <dt>Inverse dynamics</dt>
+            <dd>Given the same pair of states, a second model learns to predict the motor command that the demonstrator applied.</dd>
+          </div>
+          <div>
+            <dt>Planning with a goal</dt>
+            <dd>We adapt Du and colleagues’ energy-based planner <a class="cite" href="#ref-energy" aria-label="Reference 1, Du, Lin, and Mordatch">[1]</a>. Annealed Langevin sampling combines the learned transition scores with the goal reward to refine all future states together. <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a></dd>
+          </div>
+        </dl>
       </details>
     </section>
 

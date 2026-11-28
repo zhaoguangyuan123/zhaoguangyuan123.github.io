@@ -91,6 +91,7 @@
       padding-inline-start: 12ch; text-indent: -12ch;
     }
     .bibtex-url { word-break: break-all; }
+    .archive h3 { margin-bottom: 8px; }
     .archive video { height: 210px; object-fit: contain; background: #fff; }
     details { border-top: 1px solid var(--rule); padding: 0 2px; margin-top: 13px; }
     summary { padding-block: 13px; font-weight: 650; cursor: pointer; }
@@ -272,8 +273,10 @@
       <h2 id="method-title">1. How our diffusion world planner works</h2>
       <p class="section-intro">In the example below, the goal is a target orientation for the cube. Starting from the current grasp, the diffusion model refines a noisy sequence of future hand and cube states into a 15-step plan. The demonstrations guide which motions the model proposes, and the goal guides where the turn should end.</p>
       <figure>
-        <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg" src="media/planning_sequence.mp4" aria-label="Three stages of the diffusion planner" aria-describedby="planning-caption"></video>
-        <figcaption id="planning-caption">Watch the orange curve settle near the dashed target angle. The heatmap shows how the same updates change the rest of the plan, including the hand joints.</figcaption>
+        <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg" src="media/planning_sequence.mp4" aria-label="Plan initialization, trajectory refinement, and the refined state-space plan" aria-describedby="planning-caption">
+          <track kind="chapters" srclang="en" label="Planning stages" src="media/planning_stages.vtt" default>
+        </video>
+        <figcaption id="planning-caption">The orange curve is the current plan for the cube angle. Faint curves show earlier estimates of that same plan, and the dashed line marks the goal. The heatmap shows how all 36 state coordinates change together.</figcaption>
       </figure>
       <details class="method-fold" id="reachability">
         <summary><span class="figure-number">Figure 1.</span> Which states connect the start to the goal?</summary>
@@ -315,8 +318,8 @@
       <h2 id="turn-title">2. From a state-space plan to finger movements</h2>
       <p class="section-intro">The plan specifies how the hand and cube should move together. Given the current state and the first planned state, the inverse-dynamics model produces a motor command for the fingers. After that move, the planner observes the new grasp and samples the next trajectory.</p>
       <figure>
-        <video class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/closed_loop_turn.jpg" src="media/closed_loop_turn.mp4" aria-label="Animation of the hand turning a cube while the planner updates its trajectory"></video>
-        <figcaption>The <span class="key-actual">blue line</span> traces the cube’s motion so far. The <span class="key-plan">orange line</span> shows the next 15 steps the planner imagines from the hand’s current grasp. In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</figcaption>
+        <video class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/closed_loop_turn.jpg" src="media/closed_loop_turn.mp4" aria-label="Execution and replanning as the hand turns the cube" aria-describedby="control-caption"></video>
+        <figcaption id="control-caption">The <span class="key-actual">blue line</span> traces the cube’s motion so far. The <span class="key-plan">orange line</span> shows the next 15 steps the planner imagines from the hand’s current grasp. In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</figcaption>
       </figure>
       <details class="method-fold" id="planner-comparison">
         <summary><span class="figure-number">Figure 2.</span> How does our diffusion planning compare with model predictive control?</summary>
@@ -387,12 +390,14 @@
         <p>These animations use the project’s original 2020 visualization code.</p>
         <div class="pair archive">
           <figure>
-            <video controls muted playsinline loop preload="none" poster="media/original2020_langevin_poster.jpg" src="media/original2020_langevin.mp4" aria-label="Original visualization of Langevin updates"></video>
-            <figcaption>The state-space plan forms during sampling.</figcaption>
+            <h3 id="archive-refinement">Trajectory refinement</h3>
+            <video controls muted playsinline loop preload="none" poster="media/original2020_langevin_poster.jpg" src="media/original2020_langevin.mp4" aria-labelledby="archive-refinement"></video>
+            <figcaption>Each frame shows another refinement of the same plan. The columns are steps into the future.</figcaption>
           </figure>
           <figure>
-            <video controls muted playsinline loop preload="none" poster="media/original2020_timelapse_poster.jpg" src="media/original2020_timelapse.mp4" aria-label="Original visualization comparing executed and planned states"></video>
-            <figcaption>Executed states appear to the left of the cursor, with planned states ahead.</figcaption>
+            <h3 id="archive-replanning">Execution and replanning</h3>
+            <video controls muted playsinline loop preload="none" poster="media/original2020_timelapse_poster.jpg" src="media/original2020_timelapse.mp4" aria-labelledby="archive-replanning"></video>
+            <figcaption>The cursor advances after each action. Executed states appear to its left and the new plan extends to its right.</figcaption>
           </figure>
         </div>
       </details>

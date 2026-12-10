@@ -68,10 +68,44 @@
     figcaption { color: var(--muted); margin-top: 7px; font-size: 15px; line-height: 1.45; }
     .byline { margin-top: 20px; max-width: 80ch; font-size: 14px; color: var(--muted); }
     section { border-top: 1px solid var(--rule); margin-top: 46px; padding-top: 26px; scroll-margin-top: 18px; }
-    .section-intro { max-width: 70ch; margin: 0 0 22px; }
-    .key-plan, .key-actual { font-weight: 700; }
-    .key-plan { color: var(--accent); }
-    .key-actual { color: var(--blue); }
+    .planning-intro { display: grid; gap: .35em; margin: 0 0 22px; }
+    .planning-intro > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: .65em; }
+    .planning-intro dt { font-weight: 700; color: var(--ink); }
+    .planning-intro dd { margin: 0; }
+    .method-subsection { margin: 0; padding: 0; border: 0; }
+    .method-subsection + .method-subsection { margin-top: 30px; }
+    .method-subsection h3 { margin-bottom: 12px; }
+    .planning-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .planning-stages figcaption strong { display: block; }
+    @media (max-width: 780px) {
+      .planning-stages { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 540px; }
+    }
+    figcaption > p + p { margin-top: .25em; }
+    .plot-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: .25em; }
+    .plot-legend li { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; gap: .65em; }
+    .plot-legend li > span:last-child { display: grid; grid-template-columns: 8.5em 1fr; gap: 0 .75em; }
+    @media (max-width: 600px) {
+      .plot-legend li > span:last-child { grid-template-columns: 1fr; }
+    }
+    .plot-mark { align-self: start; margin-top: .73em; border-top: 3px solid; }
+    .mark-plan { color: #d36924; }
+    .mark-earlier { border-top: 1.5px solid #de9c6c; }
+    .mark-goal { border-top: 2px dashed var(--muted); }
+    .mark-observed { color: #245c80; }
+    .mark-point { justify-self: center; margin-top: .46em; width: .62em; height: .62em; border: 0; border-radius: 50%; background: #245c80; }
+    .mark-state-path { border-top: 2px dashed #628399; }
+    .mark-heatmap {
+      height: .72em; margin-top: .42em; border: 1px solid var(--rule);
+      background: linear-gradient(to right, #72acd0 20%, #bedbeb 20% 40%, #f8f6ee 40% 60%, #f5c6a8 60% 80%, #da7954 80%);
+    }
+    .plot-legend .plan-label { color: var(--accent); }
+    .plot-legend .observed-label { color: var(--blue); }
+    figcaption > .plot-legend:not(:first-child), .plot-legend + p { margin-top: .45em; }
+    @media (prefers-color-scheme: dark) {
+      .mark-state-path { border-color: #94b6c8; }
+      .mark-observed { color: #72a7cc; }
+      .mark-point { background: #72a7cc; }
+    }
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-block: 16px; }
     .pair video, .wide-video { aspect-ratio: 16/9; object-fit: contain; background: #fff; }
     #closed-loop-video { aspect-ratio: auto 1440/1072; }
@@ -116,6 +150,9 @@
     .planner-grid h3 { margin: 3px 0 10px; }
     .planner-grid img { border: 1px solid var(--rule); background: #fbfaf7; }
     .planner-grid figcaption { margin-top: 10px; }
+    .planner-grid .planning-intro { margin: 0; }
+    .planner-grid .planning-intro > div { grid-template-columns: 6em minmax(0, 1fr); }
+    .node-key .mark-state-path { width: 36px; }
     .node-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 8px; font-size: 15px; }
     .node-key span { display: inline-flex; gap: 4px; align-items: center; }
     .node-key svg { width: 36px; height: 31px; stroke-width: 1.6; }
@@ -220,6 +257,7 @@
       top: var(--marker-y); width: 9px; height: 9px; border-radius: 50%;
       transform: translate(-50%, -50%); background: var(--muted);
     }
+    .timeline p + p { margin-top: .35em; }
     .timeline .contribution::after { width: 13px; height: 13px; background: var(--accent); }
     .timeline .year { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--muted); }
     .timeline .contribution { --row-pad: 19px; background: var(--tint); border-radius: 4px; color: var(--ink); }
@@ -266,8 +304,8 @@
     <a class="home" href="../../#diffusion-world-models">Guangyuan Zhao</a>
   </header>
   <nav class="section-nav" aria-label="On this page">
-    <a href="#method">1. Method</a>
-    <a href="#turns">2. Closed-loop control</a>
+    <a href="#method">1. Diffusion planning</a>
+    <a href="#turns">2. Plan execution</a>
     <a href="#timeline">3. Timeline</a>
     <a href="#references">4. References</a>
   </nav>
@@ -276,24 +314,20 @@
       <div>
         <p class="project-date">Apple AI/ML internship · <a href="#work-2020">2020</a></p>
         <h1>Diffusion World Models for Dexterous Manipulation</h1>
-        <p class="intro">How can a robot find a sequence of states it can move through to reach a goal? In 2020, we showed an early use of diffusion models for state-space planning in dexterous manipulation.</p>
+        <p class="intro">How can a robot find the intermediate states that connect its current grasp to a goal? In 2020, we showed an early use of diffusion models for state-space planning in dexterous manipulation.</p>
       </div>
       <figure>
         <video id="hero-video" controls muted playsinline loop preload="metadata" width="816" height="732" poster="media/cube_turn_poster.jpg?v=1b4cbfcfc398" src="media/cube_turn.mp4?v=b4d96b707b4b" aria-label="Simulated robot hand turning a cube in its palm"></video>
-        <figcaption>A simulated Shadow Hand turns a cube in its palm. At each move, the planner samples a sequence of finger positions and cube poses.</figcaption>
+        <figcaption>
+          <p>A simulated Shadow Hand turns a cube in its palm.</p>
+          <p>Before each move, the diffusion planner samples a sequence of hand and cube states.</p>
+        </figcaption>
       </figure>
     </div>
     <p class="byline"><strong>Guangyuan Zhao</strong>, Nitish Srivastava, Walter Talbott, Shuangfei Zhai, Miguel Angel Bautista Martin, and Josh Susskind</p>
 
     <section id="method" aria-labelledby="method-title">
       <h2 id="method-title">1. How our diffusion world planner works</h2>
-      <p class="section-intro">In the example below, the goal is a target orientation for the cube. Starting from the current grasp, the diffusion model refines a noisy sequence of future hand and cube states into a 15-step plan. The demonstrations guide which motions the model proposes, and the goal guides where the turn should end.</p>
-      <figure>
-        <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg?v=96354239cd92" src="media/planning_sequence.mp4?v=5486fcfcafad" aria-label="Plan initialization, trajectory refinement, and the refined state-space plan" aria-describedby="planning-caption">
-          <track kind="chapters" srclang="en" label="Planning stages" src="media/planning_stages.vtt" default>
-        </video>
-        <figcaption id="planning-caption">The orange curve is the current plan for the cube angle. Faint curves show earlier estimates of that same plan, and the dashed line marks the goal. The heatmap shows how all 36 state coordinates change together.</figcaption>
-      </figure>
       <details class="method-fold" id="reachability">
         <summary><span class="figure-number">Figure 1.</span> Which states connect the start to the goal?</summary>
         <figure class="reachability-figure">
@@ -311,7 +345,10 @@
             <img class="reachability-photo reachability-goal" src="media/reachability_goal.jpg" alt="Example goal grasp" width="408" height="306" loading="lazy">
             <span class="reachability-end reachability-goal"><span>Goal</span> <span><var>s</var><sub><var>g</var></sub></span></span>
           </div>
-          <figcaption>Take the second grasp as the goal. A plan must connect the two grasps through states the hand can reach, one action at a time.</figcaption>
+          <figcaption>
+            <p>The two grasps illustrate a start state and a goal state.</p>
+            <p>Each intermediate state must be reachable from the one before it.</p>
+          </figcaption>
         </figure>
         <table class="notation">
           <caption>Reachability notation</caption>
@@ -323,6 +360,45 @@
           </tbody>
         </table>
       </details>
+      <dl class="planning-intro">
+        <div><dt>Goal</dt><dd>Turn the cube to a target orientation.</dd></div>
+        <div><dt>Plan</dt><dd>From the current grasp, the diffusion model refines a noisy sequence of 15 future hand and cube states.</dd></div>
+        <div><dt>Guidance</dt><dd>Learned transition scores favor motions seen in demonstrations. The goal reward favors the target angle.</dd></div>
+      </dl>
+      <section class="method-subsection" id="planning-illustration" aria-labelledby="planning-illustration-title">
+        <h3 id="planning-illustration-title">1.1 Diffusion planning (figure)</h3>
+        <div class="planning-stages">
+          <figure>
+            <img src="media/plan_noise.webp" width="780" height="420" alt="The orange trajectory zigzags above and below the dashed target angle.">
+            <figcaption><strong>Plan initialization</strong>The current state stays fixed. The 15 future states start as noise.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/plan_refining.webp" width="780" height="420" alt="After four updates, the orange trajectory ends near the target. Faint curves show earlier estimates.">
+            <figcaption><strong>Trajectory refinement</strong>The goal reward and learned transition scores guide each update.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/plan_ready.webp" width="780" height="420" alt="After 150 updates, the planned angle rises and settles near the target.">
+            <figcaption><strong>Refined state-space plan</strong>The planned cube angle settles near the target.</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="method-subsection" id="planning-video" aria-labelledby="planning-video-title">
+        <h3 id="planning-video-title">1.2 Diffusion planning (video)</h3>
+        <figure>
+          <video id="planning-sequence" class="wide-video" controls muted playsinline loop preload="metadata" width="1280" height="720" poster="media/planning_sequence_poster.jpg?v=96354239cd92" src="media/planning_sequence.mp4?v=5486fcfcafad" aria-label="Plan initialization, trajectory refinement, and the refined state-space plan" aria-describedby="planning-caption">
+            <track kind="chapters" srclang="en" label="Planning stages" src="media/planning_stages.vtt" default>
+          </video>
+          <figcaption id="planning-caption">
+            <ul class="plot-legend" role="list">
+              <li><span class="plot-mark mark-plan" aria-hidden="true"></span><span><strong class="plan-label">Planned angle</strong> <span>Cube angle over the next 15 steps.</span></span></li>
+              <li><span class="plot-mark mark-earlier" aria-hidden="true"></span><span><strong>Earlier estimates</strong> <span>The same plan at earlier refinement iterations.</span></span></li>
+              <li><span class="plot-mark mark-point" aria-hidden="true"></span><span><strong class="observed-label">Observed angle</strong> <span>Cube angle at the start of the plan.</span></span></li>
+              <li><span class="plot-mark mark-goal" aria-hidden="true"></span><span><strong>Target angle</strong> <span>+1.5 radians in this turn.</span></span></li>
+              <li><span class="plot-mark mark-heatmap" aria-hidden="true"></span><span><strong>State heatmap</strong> <span>All 36 state coordinates as the planner refines the trajectory.</span></span></li>
+            </ul>
+          </figcaption>
+        </figure>
+      </section>
       <details class="method-fold" id="learning-the-planner">
         <summary>How do we learn this diffusion planner?</summary>
         <dl class="training-elements">
@@ -339,8 +415,8 @@
             <dd>We add Gaussian noise to each state pair and train a denoising score model to point back toward transitions like those in the demonstrations. <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a></dd>
           </div>
           <div>
-            <dt>Inverse dynamics</dt>
-            <dd>Given the same pair of states, a second model learns to predict the motor command that the demonstrator applied.</dd>
+            <dt>Inverse dynamics model</dt>
+            <dd>From two consecutive states, this model learns to predict the motor command that produced the transition.</dd>
           </div>
           <div>
             <dt>Planning with a goal</dt>
@@ -351,28 +427,51 @@
     </section>
 
     <section id="turns" aria-labelledby="turn-title">
-      <h2 id="turn-title">2. From a state-space plan to finger movements</h2>
-      <p class="section-intro">The plan specifies how the hand and cube should move together. Given the current state and the first planned state, the inverse-dynamics model produces a motor command for the fingers. After that move, the planner observes the new grasp and samples the next trajectory.</p>
+      <h2 id="turn-title">2. How the hand executes a diffusion plan</h2>
+      <dl class="planning-intro">
+        <div><dt>Plan</dt><dd>The diffusion planner samples a trajectory from the observed hand and cube state toward the goal.</dd></div>
+        <div><dt>Act</dt><dd>The inverse dynamics model turns the first planned transition into a motor command for the fingers.</dd></div>
+        <div><dt>Replan</dt><dd>After that action, the planner observes the new state and plans again.</dd></div>
+      </dl>
       <figure>
         <video id="closed-loop-video" controls muted playsinline loop preload="metadata" width="1440" height="1072"
                poster="media/closed_loop_turn.jpg?v=803fd55ea818" aria-label="Closed-loop diffusion planning" aria-describedby="control-caption">
           <source media="(max-width: 600px)" src="media/closed_loop_turn_portrait.mp4?v=64bf48ec8952" type="video/mp4" data-poster="media/closed_loop_turn_portrait.jpg?v=e58160ba9685">
           <source src="media/closed_loop_turn.mp4?v=9a081e04783f" type="video/mp4">
         </video>
-        <figcaption id="control-caption">The hand shows the result of the latest action. The angle plot compares <span class="key-actual">observed motion</span> with the <span class="key-plan">15-step plan</span>. The heatmap shows past states to the left of the cursor and the current plan to its right. In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</figcaption>
+        <figcaption id="control-caption">
+          <p>The hand shows the result of the latest action.</p>
+          <ul class="plot-legend" role="list">
+            <li><span class="plot-mark mark-plan" aria-hidden="true"></span><span><strong class="plan-label">Planned angle</strong> <span>Cube angle over the next 15 steps.</span></span></li>
+            <li><span class="plot-mark mark-observed" aria-hidden="true"></span><span><strong class="observed-label">Observed angle</strong> <span>Cube angle recorded at each step so far.</span></span></li>
+            <li><span class="plot-mark mark-goal" aria-hidden="true"></span><span><strong>Target angle</strong> <span>+1.5 radians in this turn.</span></span></li>
+            <li><span class="plot-mark mark-heatmap" aria-hidden="true"></span><span><strong>State heatmap</strong> <span>Past states to the left of the cursor. The current plan extends to its right.</span></span></li>
+          </ul>
+          <p>In a 2026 replay across both target directions, the original planner brought the cube within 0.4 radians of its goal in 13 of 30 turns.</p>
+        </figcaption>
       </figure>
       <details class="method-fold" id="planner-comparison">
-        <summary><span class="figure-number">Figure 2.</span> How does our diffusion planning compare with model predictive control?</summary>
+        <summary><span class="figure-number">Figure 2.</span> How do action-conditioned model predictive control (MPC) and our diffusion planner choose the first action?</summary>
         <div class="planner-grid">
           <figure>
             <h3>Action-conditioned MPC</h3>
             <img src="media/action_mpc.svg" width="360" height="200" loading="lazy" alt="Each candidate action and the current state predict the next state and its reward. The rollout repeats for the second action.">
-            <figcaption>Roll out candidate action sequences in a forward model. Choose the one with the highest predicted total reward.</figcaption>
+            <figcaption>
+              <dl class="planning-intro">
+                <div><dt>Plan</dt><dd>Predict states and rewards for each candidate action sequence with a forward model.</dd></div>
+                <div><dt>First action</dt><dd>Take the first action from the sequence with the highest predicted total reward.</dd></div>
+              </dl>
+            </figcaption>
           </figure>
           <figure>
             <h3>Our diffusion planner</h3>
             <img src="media/diffusion_planner.svg" width="360" height="200" loading="lazy" alt="Each future state contributes a goal reward. Each neighboring pair of states determines the action that connects them.">
-            <figcaption>Hold the start fixed and refine the future states along the dashed line. Inverse dynamics turns each adjacent pair of states into an action.</figcaption>
+            <figcaption>
+              <dl class="planning-intro">
+                <div><dt>Plan</dt><dd>Refine future states together using the goal reward and learned transition scores.</dd></div>
+                <div><dt>First action</dt><dd>Use the inverse dynamics model to turn the first planned transition into a motor command.</dd></div>
+              </dl>
+            </figcaption>
           </figure>
         </div>
         <div class="node-key" role="group" aria-label="Diagram symbols">
@@ -391,10 +490,11 @@
               <rect x="-20" y="-17" width="40" height="34" rx="6"></rect><text y="7">r</text>
             </svg> reward
           </span>
+          <span><i class="mark-state-path" aria-hidden="true"></i> planned transition</span>
         </div>
         <p>Both planners execute the first action, observe the new state, and plan again.</p>
         <div class="sampling">
-          <h3>One diffusion update</h3>
+          <h3>One trajectory refinement update</h3>
           <p>Hold the observation <var>s</var><sub>0</sub> fixed. At iteration <var>k</var>, update all <var>H</var> future states in three steps.</p>
           <ol>
             <li><span>Add noise</span>
@@ -403,7 +503,7 @@
             <li><span>Follow the goal reward</span>
               <math><mi>V</mi><mo>=</mo><mi>U</mi><mo>+</mo><msub><mi>η</mi><mi>k</mi></msub><msub><mo>∇</mo><mi>U</mi></msub><mi>R</mi><mo>(</mo><mi>U</mi><mo>,</mo><mi>g</mi><mo>)</mo></math>
             </li>
-            <li><span>Apply transition scores</span>
+            <li><span>Apply learned transition scores</span>
               <math><msubsup><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>H</mi></mrow><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><mi>V</mi><mo>+</mo><msub><mi>η</mi><mi>k</mi></msub><msub><mi>F</mi><mi>θ</mi></msub><mo>(</mo><msub><mi>s</mi><mn>0</mn></msub><mo>,</mo><mi>V</mi><mo>)</mo></math>
             </li>
           </ol>
@@ -421,7 +521,7 @@
             <tr><th scope="row"><var>η</var><sub>k</sub>, <var>ε</var><sub>k</sub></th><td>The step size and Gaussian noise at refinement iteration <var>k</var>.</td></tr>
             <tr><th scope="row"><var>U</var>, <var>V</var></th><td>The trajectory after adding noise and after applying goal guidance, respectively.</td></tr>
             <tr><th scope="row"><var>R</var></th><td>The trajectory reward, with extra weight on the final state’s distance to the goal.</td></tr>
-            <tr><th scope="row"><var>F</var><sub>θ</sub></th><td>The learned score. Each interior state receives a contribution from each neighboring transition.</td></tr>
+            <tr><th scope="row"><var>F</var><sub>θ</sub></th><td>The combined transition score. Each interior state receives a score contribution from each neighboring transition.</td></tr>
             <tr><th scope="row">IDM<sub>φ</sub></th><td>The learned inverse dynamics model maps two consecutive states to a motor command.</td></tr>
           </tbody>
         </table>
@@ -431,23 +531,43 @@
     <section id="timeline" aria-labelledby="timeline-title">
       <h2 id="timeline-title">3. Planning with diffusion models, 2019–2025</h2>
       <ol class="timeline">
-        <li><span class="year">2019</span><div>Du, Lin, and Mordatch’s state-space planner <a class="cite" href="#ref-energy" aria-label="Reference 1, Du, Lin, and Mordatch">[1]</a> was the starting point. Song and Ermon supplied the sampling method <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a>. Nagabandi and colleagues supplied the simulated cube task <a class="cite" href="#ref-pddm" aria-label="Reference 4, Nagabandi, Konolige, Levine, and Kumar">[4]</a>.</div></li>
-        <li class="contribution" id="work-2020"><span class="year">2020</span><div><strong>This work:</strong> We trained a <strong>diffusion model</strong> on demonstrations to plan dexterous manipulation. The planner sampled a trajectory for the hand and object toward a target orientation. It used learned inverse dynamics to execute the first move, then replanned from the new state.</div></li>
+        <li><span class="year">2019</span><div>
+            <p>Du, Lin, and Mordatch’s state-space planner <a class="cite" href="#ref-energy" aria-label="Reference 1, Du, Lin, and Mordatch">[1]</a> was the starting point.</p>
+            <p>Song and Ermon supplied the sampling method <a class="cite" href="#ref-ncsn" aria-label="Reference 2, Song and Ermon">[2]</a>.</p>
+            <p>Nagabandi and colleagues supplied the simulated cube task <a class="cite" href="#ref-pddm" aria-label="Reference 4, Nagabandi, Konolige, Levine, and Kumar">[4]</a>.</p>
+          </div></li>
+        <li class="contribution" id="work-2020"><span class="year">2020</span><div>
+            <p><strong>This work:</strong> We propose and demonstrate a <strong>diffusion model for state-space planning</strong> in dexterous manipulation.</p>
+            <p>The planner refines a trajectory of hand and object states using the goal and transitions learned from demonstrations.</p>
+            <p>The inverse dynamics model supplies the first motor command. After that action, the planner observes the new state and plans again.</p>
+          </div></li>
         <li><span class="year">2022</span><div>Janner and colleagues introduced <i>Diffuser</i>, using guided diffusion over whole trajectories <a class="cite" href="#ref-diffuser" aria-label="Reference 5, Janner, Du, Tenenbaum, and Levine">[5]</a>.</div></li>
-        <li><span class="year">2023</span><div><i>Decision Diffuser</i> paired state diffusion with inverse dynamics <a class="cite" href="#ref-decision-diffuser" aria-label="Reference 6, Ajay et al.">[6]</a>. <i>UniPi</i> planned in video <a class="cite" href="#ref-unipi" aria-label="Reference 7, Du et al.">[7]</a>. <i>Diffusion Policy</i> learned sequences of robot actions <a class="cite" href="#ref-diffusion-policy" aria-label="Reference 8, Chi et al.">[8]</a>.</div></li>
+        <li><span class="year">2023</span><div>
+            <p><i>Decision Diffuser</i> paired state diffusion with inverse dynamics <a class="cite" href="#ref-decision-diffuser" aria-label="Reference 6, Ajay et al.">[6]</a>.</p>
+            <p><i>UniPi</i> planned in video <a class="cite" href="#ref-unipi" aria-label="Reference 7, Du et al.">[7]</a>.</p>
+            <p><i>Diffusion Policy</i> learned sequences of robot actions <a class="cite" href="#ref-diffusion-policy" aria-label="Reference 8, Chi et al.">[8]</a>.</p>
+          </div></li>
         <li><span class="year">2025</span><div>Liang and colleagues’ <i>DexHandDiff</i> used joint state–action diffusion to address physically implausible plans, such as an object moving before the hand touches it <a class="cite" href="#ref-dexhanddiff" aria-label="Reference 9, Liang et al.">[9]</a>.</div></li>
       </ol>
       <details>
         <summary>Watch the original 2020 visualizations</summary>
-        <p>These animations use the project’s original 2020 visualization code.</p>
+        <p>Both animations use the original 2020 visualization code. The first follows one plan through refinement. The second follows the hand through successive plans.</p>
         <div class="pair archive">
           <figure id="archive-refinement">
             <video controls muted playsinline loop preload="none" poster="media/original2020_langevin_poster.jpg?v=ebb1b0bbe0fd" src="media/original2020_langevin.mp4?v=a41a6c49934b" width="816" height="576" aria-label="A single state-space plan from initialization through refinement"></video>
-            <figcaption>The first column is the observed state. The next 15 columns show the planned states, and the last column marks the target orientation.</figcaption>
+            <figcaption>
+              <p><strong>First column</strong> shows the observed state.</p>
+              <p><strong>Next 15 columns</strong> show the planned states.</p>
+              <p><strong>Last column</strong> marks the target orientation.</p>
+            </figcaption>
           </figure>
           <figure id="archive-replanning">
             <video controls muted playsinline loop preload="none" poster="media/original2020_timelapse_poster.jpg?v=12b460a3daae" src="media/original2020_timelapse.mp4?v=a0212ff1c8b9" width="816" height="576" aria-label="Execution and replanning in the original visualization"></video>
-            <figcaption>The cursor advances after each action. Executed states appear to its left and the new plan extends to its right.</figcaption>
+            <figcaption>
+              <p>The cursor advances after each action.</p>
+              <p><strong>Left of the cursor</strong> are the states already visited.</p>
+              <p><strong>Right of the cursor</strong> is the new plan.</p>
+            </figcaption>
           </figure>
         </div>
       </details>

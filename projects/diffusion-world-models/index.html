@@ -179,6 +179,7 @@
     .notation thead { color: var(--muted); }
     .notation tbody th { font: normal 1.11em Georgia, serif; white-space: nowrap; color: var(--ink); }
     .notation var { font-family: Georgia, serif; }
+    .inline-math { font-family: Georgia, serif; white-space: nowrap; }
     @media (max-width: 700px) {
       .planner-grid { grid-template-columns: 1fr; gap: 20px; }
       .sampling { font-size: 16px; }
@@ -329,7 +330,7 @@
     <section id="method" aria-labelledby="method-title">
       <h2 id="method-title">1. How our diffusion world planner works</h2>
       <details class="method-fold" id="reachability">
-        <summary><span class="figure-number">Figure 1.</span> Which states connect the start to the goal?</summary>
+        <summary><span class="figure-number">Figure 1.</span> Which states connect the start state&nbsp;<span class="inline-math"><var>s</var><sub>0</sub></span> to the goal state&nbsp;<span class="inline-math"><var>s</var><sub><var>g</var></sub></span>?</summary>
         <figure class="reachability-figure">
           <div class="reachability-path" role="img" aria-label="An example starting grasp and goal grasp illustrate the endpoints. From the observed start state s subscript zero, the planner must find intermediate states s subscript one through s subscript g minus one that lead to goal state s subscript g.">
             <img class="reachability-photo reachability-start" src="media/cube_turn.jpg" alt="Example starting grasp" width="408" height="306" loading="lazy">
@@ -346,23 +347,24 @@
             <span class="reachability-end reachability-goal"><span>Goal</span> <span><var>s</var><sub><var>g</var></sub></span></span>
           </div>
           <figcaption>
-            <p>The two grasps illustrate a start state and a goal state.</p>
-            <p>Each intermediate state must be reachable from the one before it.</p>
+            <p>The left grasp shows the start state&nbsp;<span class="inline-math"><var>s</var><sub>0</sub></span>. The right grasp shows the goal state&nbsp;<span class="inline-math"><var>s</var><sub><var>g</var></sub></span>.</p>
+            <p>The planner connects the two grasps through intermediate states&nbsp;<span class="inline-math"><var>s</var><sub>1</sub>, …, <var>s</var><sub><var>g</var>−1</sub></span>.</p>
+            <p>At each step&nbsp;<var>t</var>, there must be an action&nbsp;<span class="inline-math"><var>a</var><sub><var>t</var></sub></span> that moves the hand from state&nbsp;<span class="inline-math"><var>s</var><sub><var>t</var></sub></span> to the next state&nbsp;<span class="inline-math"><var>s</var><sub><var>t</var>+1</sub></span>.</p>
           </figcaption>
         </figure>
         <table class="notation">
           <caption>Reachability notation</caption>
           <thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><var>s</var><sub>0</sub></th><td>The observed starting state.</td></tr>
+            <tr><th scope="row"><var>s</var><sub>0</sub></th><td>The observed start state.</td></tr>
             <tr><th scope="row"><var>s</var><sub>1</sub>, …, <var>s</var><sub>g−1</sub></th><td>The intermediate states the planner must find.</td></tr>
-            <tr><th scope="row"><var>s</var><sub>g</sub></th><td>A desired end state, illustrated here by the second grasp.</td></tr>
+            <tr><th scope="row"><var>s</var><sub>g</sub></th><td>The right grasp illustrates one goal state. In this diagram, <var>g</var> indexes the final state.</td></tr>
           </tbody>
         </table>
       </details>
       <dl class="planning-intro">
         <div><dt>Goal</dt><dd>Turn the cube to a target orientation.</dd></div>
-        <div><dt>Plan</dt><dd>From the current grasp, the diffusion model refines a noisy sequence of 15 future hand and cube states.</dd></div>
+        <div><dt>Plan</dt><dd>From the start state&nbsp;<span class="inline-math"><var>s</var><sub>0</sub></span>, the diffusion model refines a noisy sequence of 15 future hand and cube states&nbsp;<span class="inline-math"><var>s</var><sub>1</sub>, …, <var>s</var><sub>15</sub></span>.</dd></div>
         <div><dt>Guidance</dt><dd>Learned transition scores favor motions seen in demonstrations. The goal reward favors the target angle.</dd></div>
       </dl>
       <section class="method-subsection" id="planning-illustration" aria-labelledby="planning-illustration-title">
@@ -370,11 +372,11 @@
         <div class="planning-stages">
           <figure>
             <img src="media/plan_noise.webp" width="780" height="420" alt="The orange trajectory zigzags above and below the dashed target angle.">
-            <figcaption><strong>Plan initialization</strong>The current state stays fixed. The 15 future states start as noise.</figcaption>
+            <figcaption><strong>Plan initialization</strong>The start state&nbsp;<span class="inline-math"><var>s</var><sub>0</sub></span> stays fixed. The 15 future states&nbsp;<span class="inline-math"><var>s</var><sub>1</sub>, …, <var>s</var><sub>15</sub></span> start as noise.</figcaption>
           </figure>
           <figure>
             <img src="media/plan_refining.webp" width="780" height="420" alt="After four updates, the orange trajectory ends near the target. Faint curves show earlier estimates.">
-            <figcaption><strong>Trajectory refinement</strong>The goal reward and learned transition scores guide each update.</figcaption>
+            <figcaption><strong>Trajectory refinement</strong>The trajectory reward&nbsp;<span class="inline-math"><var>R</var></span> guides the plan toward the goal. The combined transition score&nbsp;<span class="inline-math"><var>F</var><sub><var>θ</var></sub></span> favors transitions seen in demonstrations.</figcaption>
           </figure>
           <figure>
             <img src="media/plan_ready.webp" width="780" height="420" alt="After 150 updates, the planned angle rises and settles near the target.">
@@ -429,9 +431,9 @@
     <section id="turns" aria-labelledby="turn-title">
       <h2 id="turn-title">2. How the hand executes a diffusion plan</h2>
       <dl class="planning-intro">
-        <div><dt>Plan</dt><dd>The diffusion planner samples a trajectory from the observed hand and cube state toward the goal.</dd></div>
-        <div><dt>Act</dt><dd>The inverse dynamics model turns the first planned transition into a motor command for the fingers.</dd></div>
-        <div><dt>Replan</dt><dd>After that action, the planner observes the new state and plans again.</dd></div>
+        <div><dt>Plan</dt><dd>The diffusion planner samples a trajectory from the observed state&nbsp;<span class="inline-math"><var>s</var><sub>0</sub></span> toward the target orientation&nbsp;<var>g</var>.</dd></div>
+        <div><dt>Act</dt><dd>The inverse dynamics model&nbsp;<span class="inline-math">IDM<sub><var>φ</var></sub></span> maps the first planned transition&nbsp;<span class="inline-math"><var>s</var><sub>0</sub> → <var>s</var><sub>1</sub></span> to a motor command&nbsp;<span class="inline-math"><var>a</var><sub>0</sub></span>.</dd></div>
+        <div><dt>Replan</dt><dd>After the hand executes the first action&nbsp;<span class="inline-math"><var>a</var><sub>0</sub></span>, the planner observes the resulting state and plans again.</dd></div>
       </dl>
       <figure>
         <video id="closed-loop-video" controls muted playsinline loop preload="metadata" width="1440" height="1072"
@@ -451,15 +453,15 @@
         </figcaption>
       </figure>
       <details class="method-fold" id="planner-comparison">
-        <summary><span class="figure-number">Figure 2.</span> How do action-conditioned model predictive control (MPC) and our diffusion planner choose the first action?</summary>
+        <summary><span class="figure-number">Figure 2.</span> How do action-conditioned model predictive control (MPC) and our diffusion planner choose the first action&nbsp;<span class="inline-math"><var>a</var><sub>0</sub></span>?</summary>
         <div class="planner-grid">
           <figure>
             <h3>Action-conditioned MPC</h3>
             <img src="media/action_mpc.svg" width="360" height="200" loading="lazy" alt="Each candidate action and the current state predict the next state and its reward. The rollout repeats for the second action.">
             <figcaption>
               <dl class="planning-intro">
-                <div><dt>Plan</dt><dd>Predict states and rewards for each candidate action sequence with a forward model.</dd></div>
-                <div><dt>First action</dt><dd>Take the first action from the sequence with the highest predicted total reward.</dd></div>
+                <div><dt>Plan</dt><dd>The forward model uses each state&nbsp;<span class="inline-math"><var>s</var><sub><var>t</var></sub></span> and candidate action&nbsp;<span class="inline-math"><var>a</var><sub><var>t</var></sub></span> to predict the next state&nbsp;<span class="inline-math"><var>s</var><sub><var>t</var>+1</sub></span> and reward&nbsp;<span class="inline-math"><var>r</var><sub><var>t</var>+1</sub></span>.</dd></div>
+                <div><dt>First action</dt><dd>Take the first action&nbsp;<span class="inline-math"><var>a</var><sub>0</sub></span> from the sequence with the highest predicted total reward.</dd></div>
               </dl>
             </figcaption>
           </figure>
@@ -468,8 +470,8 @@
             <img src="media/diffusion_planner.svg" width="360" height="200" loading="lazy" alt="Each future state contributes a goal reward. Each neighboring pair of states determines the action that connects them.">
             <figcaption>
               <dl class="planning-intro">
-                <div><dt>Plan</dt><dd>Refine future states together using the goal reward and learned transition scores.</dd></div>
-                <div><dt>First action</dt><dd>Use the inverse dynamics model to turn the first planned transition into a motor command.</dd></div>
+                <div><dt>Plan</dt><dd>With the start state&nbsp;<span class="inline-math"><var>s</var><sub>0</sub></span> fixed, refine future states&nbsp;<span class="inline-math"><var>s</var><sub>1</sub>, …, <var>s</var><sub><var>H</var></sub></span> using the trajectory reward&nbsp;<span class="inline-math"><var>R</var></span> and the combined transition score&nbsp;<span class="inline-math"><var>F</var><sub><var>θ</var></sub></span>.</dd></div>
+                <div><dt>First action</dt><dd>The inverse dynamics model&nbsp;<span class="inline-math">IDM<sub><var>φ</var></sub></span> maps the first planned transition&nbsp;<span class="inline-math"><var>s</var><sub>0</sub> → <var>s</var><sub>1</sub></span> to the first action&nbsp;<span class="inline-math"><var>a</var><sub>0</sub></span>.</dd></div>
               </dl>
             </figcaption>
           </figure>
@@ -492,10 +494,10 @@
           </span>
           <span><i class="mark-state-path" aria-hidden="true"></i> planned transition</span>
         </div>
-        <p>Both planners execute the first action, observe the new state, and plan again.</p>
+        <p>Both planners execute the first action&nbsp;<span class="inline-math"><var>a</var><sub>0</sub></span>, observe the resulting state, and plan again.</p>
         <div class="sampling">
           <h3>One trajectory refinement update</h3>
-          <p>Hold the observation <var>s</var><sub>0</sub> fixed. At iteration <var>k</var>, update all <var>H</var> future states in three steps.</p>
+          <p>Hold the start state&nbsp;<span class="inline-math"><var>s</var><sub>0</sub></span> fixed. At iteration&nbsp;<var>k</var>, update the future states&nbsp;<span class="inline-math"><var>s</var><sub>1:<var>H</var></sub></span> in three steps.</p>
           <ol>
             <li><span>Add noise</span>
               <math><mi>U</mi><mo>=</mo><msubsup><mi>s</mi><mrow><mn>1</mn><mo>:</mo><mi>H</mi></mrow><mi>k</mi></msubsup><mo>+</mo><msqrt><mn>2</mn><msub><mi>η</mi><mi>k</mi></msub></msqrt><msub><mi>ε</mi><mi>k</mi></msub></math>
@@ -556,8 +558,8 @@
           <figure id="archive-refinement">
             <video controls muted playsinline loop preload="none" poster="media/original2020_langevin_poster.jpg?v=ebb1b0bbe0fd" src="media/original2020_langevin.mp4?v=a41a6c49934b" width="816" height="576" aria-label="A single state-space plan from initialization through refinement"></video>
             <figcaption>
-              <p><strong>First column</strong> shows the observed state.</p>
-              <p><strong>Next 15 columns</strong> show the planned states.</p>
+              <p><strong>First column</strong> shows the observed start state&nbsp;<span class="inline-math"><var>s</var><sub>0</sub></span>.</p>
+              <p><strong>Next 15 columns</strong> show the planned states&nbsp;<span class="inline-math"><var>s</var><sub>1</sub>, …, <var>s</var><sub>15</sub></span>.</p>
               <p><strong>Last column</strong> marks the target orientation.</p>
             </figcaption>
           </figure>
